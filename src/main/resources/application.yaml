@@ -39,11 +39,14 @@ spring:
       uuid: standard
 
 eureka:
+  instance:
+    prefer-ip-address: true
   client:
     service-url:
       defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE}
     register-with-eureka: true
     fetch-registry: true
+    
 
 management:
   endpoint:
