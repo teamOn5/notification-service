@@ -1,0 +1,36 @@
+package com.teamon5.livepick.notification.domain.exception;
+
+import com.msa.common.core.error.ErrorCode;
+import org.springframework.http.HttpStatus;
+
+public enum NotificationErrorCode implements ErrorCode {
+  INVALID_NOTIFICATION_TEMPLATE(HttpStatus.BAD_REQUEST, "NOTI4000", "알림 템플릿 값이 올바르지 않습니다."),
+  INVALID_NOTIFICATION_TOKEN(HttpStatus.BAD_REQUEST, "NOTI4001", "알림 토큰 값이 올바르지 않습니다."),
+  INVALID_NOTIFICATION_SETTING(HttpStatus.BAD_REQUEST, "NOTI4002", "알림 설정 값이 올바르지 않습니다."),
+  UNSUPPORTED_CHANNEL_TYPE(HttpStatus.BAD_REQUEST, "NOTI4003", "지원하지 않는 알림 채널입니다.");
+
+  private final HttpStatus status;
+  private final String code;
+  private final String message;
+
+  NotificationErrorCode(HttpStatus status, String code, String message) {
+    this.status = status;
+    this.code = code;
+    this.message = message;
+  }
+
+  @Override
+  public HttpStatus status() {
+    return status;
+  }
+
+  @Override
+  public String code() {
+    return code;
+  }
+
+  @Override
+  public String message() {
+    return message;
+  }
+}
