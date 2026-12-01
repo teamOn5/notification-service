@@ -7,7 +7,9 @@ public enum NotificationErrorCode implements ErrorCode {
   INVALID_NOTIFICATION_TEMPLATE(HttpStatus.BAD_REQUEST, "NOTI4000", "알림 템플릿 값이 올바르지 않습니다."),
   INVALID_NOTIFICATION_TOKEN(HttpStatus.BAD_REQUEST, "NOTI4001", "알림 토큰 값이 올바르지 않습니다."),
   INVALID_NOTIFICATION_SETTING(HttpStatus.BAD_REQUEST, "NOTI4002", "알림 설정 값이 올바르지 않습니다."),
-  UNSUPPORTED_CHANNEL_TYPE(HttpStatus.BAD_REQUEST, "NOTI4003", "지원하지 않는 알림 채널입니다.");
+  UNSUPPORTED_CHANNEL_TYPE(HttpStatus.BAD_REQUEST, "NOTI4003", "지원하지 않는 알림 채널입니다."),
+  INVALID_NOTIFICATION(HttpStatus.BAD_REQUEST, "NOTI4004", "알림 값이 올바르지 않습니다."),
+  INVALID_NOTIFICATION_DELIVERY(HttpStatus.BAD_REQUEST, "NOTI4005", "알림 발송 값이 올바르지 않습니다.");
 
   private final HttpStatus status;
   private final String code;
