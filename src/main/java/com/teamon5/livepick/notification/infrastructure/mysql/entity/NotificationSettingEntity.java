@@ -1,6 +1,5 @@
-package com.teamon5.livepick.notification.infrastructure.persistence;
+package com.teamon5.livepick.notification.infrastructure.mysql.entity;
 
-import com.teamon5.livepick.notification.domain.model.NotificationSetting;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -11,14 +10,16 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.UpdateTimestamp;
 
 @Entity
 @Table(name = "notification_settings")
+@Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@AllArgsConstructor(access = AccessLevel.PRIVATE)
-public class NotificationSettingJpaEntity {
+@AllArgsConstructor
+public class NotificationSettingEntity {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -49,32 +50,4 @@ public class NotificationSettingJpaEntity {
   @UpdateTimestamp
   @Column(nullable = false)
   private LocalDateTime updatedAt;
-
-  public static NotificationSettingJpaEntity from(NotificationSetting setting) {
-    return new NotificationSettingJpaEntity(
-        setting.getId(),
-        setting.getUserId(),
-        setting.isAllEnabled(),
-        setting.isBenefitCouponEnabled(),
-        setting.isShopEnabled(),
-        setting.isLiveEnabled(),
-        setting.isNightEnabled(),
-        setting.getMarketingConsentedAt(),
-        setting.getNightConsentedAt(),
-        setting.getUpdatedAt());
-  }
-
-  public NotificationSetting toDomain() {
-    return NotificationSetting.restore(
-        id,
-        userId,
-        allEnabled,
-        benefitCouponEnabled,
-        shopEnabled,
-        liveEnabled,
-        nightEnabled,
-        marketingConsentedAt,
-        nightConsentedAt,
-        updatedAt);
-  }
 }

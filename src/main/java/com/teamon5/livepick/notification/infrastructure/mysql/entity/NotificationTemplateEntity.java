@@ -1,8 +1,7 @@
-package com.teamon5.livepick.notification.infrastructure.persistence;
+package com.teamon5.livepick.notification.infrastructure.mysql.entity;
 
 import com.teamon5.livepick.notification.domain.enums.ChannelType;
 import com.teamon5.livepick.notification.domain.enums.NotificationType;
-import com.teamon5.livepick.notification.domain.model.NotificationTemplate;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -15,6 +14,7 @@ import jakarta.persistence.UniqueConstraint;
 import java.time.LocalDateTime;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -26,9 +26,10 @@ import org.hibernate.annotations.UpdateTimestamp;
         @UniqueConstraint(
             name = "uk_notification_templates_type_channel",
             columnNames = {"notification_type", "channel_type"}))
+@Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@AllArgsConstructor(access = AccessLevel.PRIVATE)
-public class NotificationTemplateJpaEntity {
+@AllArgsConstructor
+public class NotificationTemplateEntity {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -58,28 +59,4 @@ public class NotificationTemplateJpaEntity {
   @UpdateTimestamp
   @Column(nullable = false)
   private LocalDateTime updatedAt;
-
-  public static NotificationTemplateJpaEntity from(NotificationTemplate template) {
-    return new NotificationTemplateJpaEntity(
-        template.getId(),
-        template.getNotificationType(),
-        template.getChannelType(),
-        template.getTitleTemplate(),
-        template.getContentTemplate(),
-        template.isActive(),
-        template.getCreatedAt(),
-        template.getUpdatedAt());
-  }
-
-  public NotificationTemplate toDomain() {
-    return NotificationTemplate.restore(
-        id,
-        notificationType,
-        channelType,
-        titleTemplate,
-        contentTemplate,
-        active,
-        createdAt,
-        updatedAt);
-  }
 }

@@ -1,8 +1,7 @@
-package com.teamon5.livepick.notification.infrastructure.persistence;
+package com.teamon5.livepick.notification.infrastructure.mysql.entity;
 
 import com.teamon5.livepick.notification.domain.enums.ChannelType;
 import com.teamon5.livepick.notification.domain.enums.TokenStatus;
-import com.teamon5.livepick.notification.domain.model.NotificationToken;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -15,15 +14,17 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 @Entity
 @Table(name = "notification_tokens")
+@Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@AllArgsConstructor(access = AccessLevel.PRIVATE)
-public class NotificationTokenJpaEntity {
+@AllArgsConstructor
+public class NotificationTokenEntity {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -61,34 +62,4 @@ public class NotificationTokenJpaEntity {
   @UpdateTimestamp
   @Column(nullable = false)
   private LocalDateTime updatedAt;
-
-  public static NotificationTokenJpaEntity from(NotificationToken token) {
-    return new NotificationTokenJpaEntity(
-        token.getId(),
-        token.getUserId(),
-        token.getChannelType(),
-        token.getToken(),
-        token.getDeviceName(),
-        token.getStatus(),
-        token.getFailureCount(),
-        token.getFailureReason(),
-        token.getLastUsedAt(),
-        token.getCreatedAt(),
-        token.getUpdatedAt());
-  }
-
-  public NotificationToken toDomain() {
-    return NotificationToken.restore(
-        id,
-        userId,
-        channelType,
-        token,
-        deviceName,
-        status,
-        failureCount,
-        failureReason,
-        lastUsedAt,
-        createdAt,
-        updatedAt);
-  }
 }

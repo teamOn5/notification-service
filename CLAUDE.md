@@ -66,11 +66,24 @@ MSA 프로젝트(teamOn5)의 알림 서버. Java + Spring Boot, 모듈별 레이
 │   ├── client            # 외부 의존 인터페이스 (infrastructure가 구현)
 │   └── dto               # Service 입력·출력 객체
 ├── domain
-│   ├── model             # 엔티티와 VO (같은 패키지여야 package-private 제한이 된다)
+│   ├── model             # 순수 Java 도메인 모델과 VO (같은 패키지여야 package-private 제한이 된다)
 │   ├── enums             # enum
 │   └── exception         # 에러 코드
 └── infrastructure
+    ├── mysql
+    │   ├── entity        # JPA 엔티티 ({이름}Entity)
+    │   ├── mapper        # 도메인 모델 ↔ 엔티티 변환 ({이름}EntityMapper)
+    │   └── repository    # Spring Data JPA ({이름}JpaRepository)
+    ├── mongodb
+    │   ├── document      # MongoDB 도큐먼트 ({이름}Document)
+    │   ├── mapper        # 도메인 모델 ↔ 도큐먼트 변환 ({이름}DocumentMapper)
+    │   └── repository    # Spring Data MongoDB ({이름}MongoRepository)
+    ├── client            # FeignClient와 application/client 구현 어댑터
+    └── messaging         # Kafka Producer·Consumer
 ```
+
+- 도메인 모델(`domain/model`)에는 JPA·Spring 어노테이션을 두지 않는다. 저장소 매핑은 `infrastructure`의 저장소별 패키지(`mysql`, `mongodb` 등)에 두고, 변환은 `mapper`의 `final` 클래스가 정적 메서드 `toEntity`(또는 `toDocument`)와 `toDomain`으로 맡는다.
+- `infrastructure` 하위 패키지도 실제 코드를 처음 추가할 때 만든다.
 
 - 레이어의 의존성은 위에서 아래로 향한다: `presentation → application → domain`. `application`은 `infrastructure`를 직접 호출할 수 있다. 교체 가능성이나 테스트 격리가 필요한 외부 의존에 한해서만 `application`에 인터페이스를 두고 `infrastructure`가 구현한다.
 - `domain`은 프레임워크와 `infrastructure` 어느 쪽에도 의존하지 않는다.
