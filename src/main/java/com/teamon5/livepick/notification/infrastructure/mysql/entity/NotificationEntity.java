@@ -1,8 +1,7 @@
-package com.teamon5.livepick.notification.infrastructure.persistence;
+package com.teamon5.livepick.notification.infrastructure.mysql.entity;
 
 import com.teamon5.livepick.notification.domain.enums.NotificationCategory;
 import com.teamon5.livepick.notification.domain.enums.NotificationType;
-import com.teamon5.livepick.notification.domain.model.Notification;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -17,6 +16,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -33,9 +33,10 @@ import org.hibernate.type.SqlTypes;
         @Index(
             name = "idx_notifications_recipient_created",
             columnList = "recipient_id, created_at"))
+@Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@AllArgsConstructor(access = AccessLevel.PRIVATE)
-public class NotificationJpaEntity {
+@AllArgsConstructor
+public class NotificationEntity {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -85,44 +86,4 @@ public class NotificationJpaEntity {
   private LocalDateTime createdAt;
 
   private LocalDateTime deletedAt;
-
-  public static NotificationJpaEntity from(Notification notification) {
-    return new NotificationJpaEntity(
-        notification.getId(),
-        notification.getNotificationUuid(),
-        notification.getRecipientId(),
-        notification.getSourceEventId(),
-        notification.getTemplateId(),
-        notification.getNotificationType(),
-        notification.getCategory(),
-        notification.isMarketing(),
-        notification.getTitle(),
-        notification.getContent(),
-        notification.getPayload(),
-        notification.getTargetLink(),
-        notification.isRead(),
-        notification.getReadAt(),
-        notification.getCreatedAt(),
-        notification.getDeletedAt());
-  }
-
-  public Notification toDomain() {
-    return Notification.restore(
-        id,
-        notificationUuid,
-        recipientId,
-        sourceEventId,
-        templateId,
-        notificationType,
-        category,
-        marketing,
-        title,
-        content,
-        payload,
-        targetLink,
-        read,
-        readAt,
-        createdAt,
-        deletedAt);
-  }
 }

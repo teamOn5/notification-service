@@ -1,4 +1,4 @@
-package com.teamon5.livepick.notification.infrastructure.persistence;
+package com.teamon5.livepick.notification.infrastructure.mysql.mapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -8,10 +8,10 @@ import com.teamon5.livepick.notification.domain.model.NotificationDelivery;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 
-class NotificationDeliveryJpaEntityTest {
+class NotificationDeliveryEntityMapperTest {
 
   @Test
-  void 도메인으로_엔티티를_만들고_다시_도메인으로_바꾸면_값이_같다() {
+  void 도메인을_엔티티로_바꾸고_다시_도메인으로_바꾸면_값이_같다() {
     LocalDateTime now = LocalDateTime.of(2026, 12, 1, 10, 0);
     NotificationDelivery delivery =
         NotificationDelivery.restore(
@@ -27,7 +27,9 @@ class NotificationDeliveryJpaEntityTest {
             "TIMEOUT",
             now);
 
-    NotificationDelivery restored = NotificationDeliveryJpaEntity.from(delivery).toDomain();
+    NotificationDelivery restored =
+        NotificationDeliveryEntityMapper.toDomain(
+            NotificationDeliveryEntityMapper.toEntity(delivery));
 
     assertThat(restored).usingRecursiveComparison().isEqualTo(delivery);
   }

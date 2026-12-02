@@ -1,8 +1,7 @@
-package com.teamon5.livepick.notification.infrastructure.persistence;
+package com.teamon5.livepick.notification.infrastructure.mysql.entity;
 
 import com.teamon5.livepick.notification.domain.enums.ChannelType;
 import com.teamon5.livepick.notification.domain.enums.DeliveryStatus;
-import com.teamon5.livepick.notification.domain.model.NotificationDelivery;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -16,6 +15,7 @@ import jakarta.persistence.UniqueConstraint;
 import java.time.LocalDateTime;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -30,9 +30,10 @@ import org.hibernate.annotations.CreationTimestamp;
         @Index(
             name = "idx_notification_deliveries_status_retry",
             columnList = "status, next_retry_at"))
+@Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@AllArgsConstructor(access = AccessLevel.PRIVATE)
-public class NotificationDeliveryJpaEntity {
+@AllArgsConstructor
+public class NotificationDeliveryEntity {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -68,34 +69,4 @@ public class NotificationDeliveryJpaEntity {
   @CreationTimestamp
   @Column(nullable = false, updatable = false)
   private LocalDateTime createdAt;
-
-  public static NotificationDeliveryJpaEntity from(NotificationDelivery delivery) {
-    return new NotificationDeliveryJpaEntity(
-        delivery.getId(),
-        delivery.getNotificationId(),
-        delivery.getTokenId(),
-        delivery.getChannelType(),
-        delivery.getSentToken(),
-        delivery.getStatus(),
-        delivery.getAttemptCount(),
-        delivery.getNextRetryAt(),
-        delivery.getSentAt(),
-        delivery.getFailureReason(),
-        delivery.getCreatedAt());
-  }
-
-  public NotificationDelivery toDomain() {
-    return NotificationDelivery.restore(
-        id,
-        notificationId,
-        tokenId,
-        channelType,
-        sentToken,
-        status,
-        attemptCount,
-        nextRetryAt,
-        sentAt,
-        failureReason,
-        createdAt);
-  }
 }
