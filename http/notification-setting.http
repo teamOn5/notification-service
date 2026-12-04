@@ -1,0 +1,70 @@
+@host = http://localhost:8101
+@userId = 11111111-1111-4111-8111-111111111111
+@consentedUserId = 22222222-2222-4222-8222-222222222222
+@newUserId = 44444444-4444-4444-8444-444444444444
+
+### [조회] 알림 수신 설정 조회
+GET {{host}}/api/v1/notification-settings
+X-User-Id: {{userId}}
+
+### [조회] 설정이 없는 회원은 기본값으로 생성해 반환
+GET {{host}}/api/v1/notification-settings
+X-User-Id: {{newUserId}}
+
+### [조회] 401 - 비로그인
+GET {{host}}/api/v1/notification-settings
+
+### [조회] 400 - 사용자 ID가 UUID가 아님
+GET {{host}}/api/v1/notification-settings
+X-User-Id: not-uuid
+
+### [변경] 혜택·쿠폰 알림 켜기 (consentResult MARKETING)
+PATCH {{host}}/api/v1/notification-settings
+X-User-Id: {{userId}}
+Content-Type: application/json
+
+{
+  "benefitCouponEnabled": true
+}
+
+### [변경] 야간 알림 켜기 (consentResult NIGHT, 위 요청 이후)
+PATCH {{host}}/api/v1/notification-settings
+X-User-Id: {{userId}}
+Content-Type: application/json
+
+{
+  "nightEnabled": true
+}
+
+### [변경] 동의 변경 없이 라이브 알림만 끄기 (consentResult 없음)
+PATCH {{host}}/api/v1/notification-settings
+X-User-Id: {{consentedUserId}}
+Content-Type: application/json
+
+{
+  "liveEnabled": false
+}
+
+### [변경] 400 - 빈 요청
+PATCH {{host}}/api/v1/notification-settings
+X-User-Id: {{userId}}
+Content-Type: application/json
+
+{}
+
+### [변경] 400 - 혜택·쿠폰 미동의 상태에서 야간 켜기
+PATCH {{host}}/api/v1/notification-settings
+X-User-Id: {{newUserId}}
+Content-Type: application/json
+
+{
+  "nightEnabled": true
+}
+
+### [변경] 401 - 비로그인
+PATCH {{host}}/api/v1/notification-settings
+Content-Type: application/json
+
+{
+  "allEnabled": false
+}
