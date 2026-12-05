@@ -1,0 +1,29 @@
+@host = http://localhost:8101
+@userId = 11111111-1111-4111-8111-111111111111
+
+### [조회] 알림 내역 기본 조회
+GET {{host}}/api/v1/notifications
+X-Account-Id: {{userId}}
+
+### [조회] 카테고리·안 읽은 알림만·size 지정
+GET {{host}}/api/v1/notifications?category=LIVE&is_read=false&size=10
+X-Account-Id: {{userId}}
+
+### [조회] 다음 페이지 (cursor는 이전 응답의 next_cursor 값으로 교체)
+GET {{host}}/api/v1/notifications?cursor=cursor-value-from-next_cursor
+X-Account-Id: {{userId}}
+
+### [조회] 401 - 비로그인
+GET {{host}}/api/v1/notifications
+
+### [조회] 400 - 지원하지 않는 카테고리 (NOTI4008)
+GET {{host}}/api/v1/notifications?category=UNKNOWN
+X-Account-Id: {{userId}}
+
+### [조회] 400 - size 범위 초과 (1~50)
+GET {{host}}/api/v1/notifications?size=51
+X-Account-Id: {{userId}}
+
+### [조회] 400 - 잘못된 cursor
+GET {{host}}/api/v1/notifications?cursor=!!!
+X-Account-Id: {{userId}}
