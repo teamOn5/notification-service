@@ -1,6 +1,5 @@
 package com.teamon5.livepick.notification.presentation.dto;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonRawValue;
 import com.teamon5.livepick.notification.domain.model.Notification;
 import java.time.LocalDateTime;
@@ -9,16 +8,16 @@ import java.time.ZoneId;
 import java.util.UUID;
 
 public record NotificationResponse(
-    @JsonProperty("notification_id") UUID notificationId,
-    @JsonProperty("notification_type") String notificationType,
-    @JsonProperty("category") String category,
-    @JsonProperty("title") String title,
-    @JsonProperty("content") String content,
-    @JsonProperty("target_link") String targetLink,
-    @JsonRawValue @JsonProperty("payload") String payload,
-    @JsonProperty("is_read") boolean isRead,
-    @JsonProperty("read_at") OffsetDateTime readAt,
-    @JsonProperty("created_at") OffsetDateTime createdAt) {
+    UUID notificationId,
+    String notificationType,
+    String category,
+    String title,
+    String content,
+    String targetLink,
+    @JsonRawValue String payload,
+    boolean isRead,
+    OffsetDateTime readAt,
+    OffsetDateTime createdAt) {
 
   private static final ZoneId SERVICE_ZONE = ZoneId.of("Asia/Seoul");
 

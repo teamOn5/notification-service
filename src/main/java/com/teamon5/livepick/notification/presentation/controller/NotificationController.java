@@ -27,7 +27,7 @@ public class NotificationController implements NotificationControllerDocs {
   @Override
   @GetMapping
   public ResponseEntity<ApiResponse<NotificationListResponse>> getNotifications(
-      @RequestHeader(value = "X-Account-Id", required = false) UUID userId,
+      @RequestHeader(value = "X-User-Id", required = false) UUID userId,
       @RequestParam(required = false) String category,
       @RequestParam(name = "is_read", required = false) Boolean isRead,
       @RequestParam(required = false) String cursor,

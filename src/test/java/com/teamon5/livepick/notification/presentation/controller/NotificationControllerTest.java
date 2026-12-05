@@ -38,20 +38,20 @@ class NotificationControllerTest {
     when(service.getNotifications(any())).thenReturn(new NotificationListResult(
         CursorResult.of(List.of(notification()), null), 1L));
 
-    mockMvc.perform(get("/api/v1/notifications").header("X-Account-Id", USER_ID))
+    mockMvc.perform(get("/api/v1/notifications").header("X-User-Id", USER_ID))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.data.notifications[0].notification_type").value("LIVE_STARTED"))
+        .andExpect(jsonPath("$.data.notifications[0].notificationType").value("LIVE_STARTED"))
         .andExpect(jsonPath("$.data.notifications[0].payload.live_id").value("live-uuid"))
-        .andExpect(jsonPath("$.data.notifications[0].created_at")
+        .andExpect(jsonPath("$.data.notifications[0].createdAt")
             .value("2026-12-01T20:00:00+09:00"))
-        .andExpect(jsonPath("$.data.unread_count").value(1))
-        .andExpect(jsonPath("$.data.has_next").value(false));
+        .andExpect(jsonPath("$.data.unreadCount").value(1))
+        .andExpect(jsonPath("$.data.hasNext").value(false));
   }
 
   @Test
   void 지원하지_않는_카테고리이면_400과_NOTI4008을_반환한다() throws Exception {
     mockMvc.perform(get("/api/v1/notifications")
-            .header("X-Account-Id", USER_ID)
+            .header("X-User-Id", USER_ID)
             .param("category", "UNKNOWN"))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("NOTI4008"));
@@ -60,7 +60,7 @@ class NotificationControllerTest {
   @Test
   void size가_50을_넘으면_400이고_서비스를_호출하지_않는다() throws Exception {
     mockMvc.perform(get("/api/v1/notifications")
-            .header("X-Account-Id", USER_ID)
+            .header("X-User-Id", USER_ID)
             .param("size", "51"))
         .andExpect(status().isBadRequest());
     verifyNoInteractions(service);
@@ -68,7 +68,7 @@ class NotificationControllerTest {
 
   @Test
   void 사용자_ID가_UUID가_아니면_400이다() throws Exception {
-    mockMvc.perform(get("/api/v1/notifications").header("X-Account-Id", "not-uuid"))
+    mockMvc.perform(get("/api/v1/notifications").header("X-User-Id", "not-uuid"))
         .andExpect(status().isBadRequest());
     verifyNoInteractions(service);
   }

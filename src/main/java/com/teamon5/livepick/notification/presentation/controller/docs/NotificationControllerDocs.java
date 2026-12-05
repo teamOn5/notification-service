@@ -25,7 +25,7 @@ public interface NotificationControllerDocs {
           description = "로그인 필요")
   })
   ResponseEntity<ApiResponse<NotificationListResponse>> getNotifications(
-      @Parameter(description = "계정 ID (Gateway가 X-Account-Id 헤더로 전달)") UUID userId,
+      @Parameter(description = "로그인 사용자 ID (Gateway가 X-User-Id 헤더로 전달)") UUID userId,
       @Parameter(description = "ORDER, PAYMENT, DELIVERY, INQUIRY, LIVE, SHOP, BENEFIT_COUPON, "
           + "SELLER. 없으면 전체") String category,
       @Parameter(description = "false면 안 읽은 알림만. 생략하면 전체") Boolean isRead,
