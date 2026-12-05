@@ -11,9 +11,9 @@ public record NotificationListResponse(
 
   public static NotificationListResponse from(NotificationListResult result) {
     return new NotificationListResponse(
-        result.notifications().content().stream().map(NotificationResponse::from).toList(),
+        result.notifications().stream().map(NotificationResponse::from).toList(),
         result.unreadCount(),
-        result.notifications().nextCursor(),
-        result.notifications().hasNext());
+        result.nextCursor(),
+        result.hasNext());
   }
 }

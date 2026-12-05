@@ -41,9 +41,9 @@ class NotificationQueryServiceImplTest {
 
     NotificationListResult result = service.getNotifications(query(null, 2));
 
-    assertThat(result.notifications().content()).hasSize(2);
-    assertThat(result.notifications().hasNext()).isTrue();
-    assertThat(result.notifications().nextCursor()).isNotBlank();
+    assertThat(result.notifications()).hasSize(2);
+    assertThat(result.hasNext()).isTrue();
+    assertThat(result.nextCursor()).isNotBlank();
     assertThat(result.unreadCount()).isEqualTo(3L);
   }
 
@@ -53,8 +53,8 @@ class NotificationQueryServiceImplTest {
 
     NotificationListResult result = service.getNotifications(query(null, 20));
 
-    assertThat(result.notifications().hasNext()).isFalse();
-    assertThat(result.notifications().nextCursor()).isNull();
+    assertThat(result.hasNext()).isFalse();
+    assertThat(result.nextCursor()).isNull();
   }
 
   @Test

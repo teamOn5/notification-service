@@ -2,7 +2,6 @@ package com.teamon5.livepick.notification.application.service;
 
 import com.msa.common.core.error.BusinessException;
 import com.msa.common.core.error.CommonErrorCode;
-import com.msa.common.core.page.CursorResult;
 import com.teamon5.livepick.notification.application.dto.NotificationCursor;
 import com.teamon5.livepick.notification.application.dto.NotificationListResult;
 import com.teamon5.livepick.notification.application.dto.NotificationSearchQuery;
@@ -50,7 +49,7 @@ public class NotificationQueryServiceImpl implements NotificationQueryService {
         : null;
     long unreadCount = countUnread(query.userId(), since);
 
-    return new NotificationListResult(CursorResult.of(content, nextCursor), unreadCount);
+    return new NotificationListResult(content, nextCursor, hasNext, unreadCount);
   }
 
   private void requireLogin(UUID userId) {

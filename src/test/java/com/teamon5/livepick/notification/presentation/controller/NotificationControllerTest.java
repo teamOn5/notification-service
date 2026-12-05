@@ -8,7 +8,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.msa.common.core.page.CursorResult;
 import com.msa.common.web.exception.GlobalExceptionHandler;
 import com.teamon5.livepick.notification.application.dto.NotificationListResult;
 import com.teamon5.livepick.notification.application.service.NotificationQueryService;
@@ -36,7 +35,7 @@ class NotificationControllerTest {
   @Test
   void 알림_목록을_조회하면_200과_응답_형식으로_반환한다() throws Exception {
     when(service.getNotifications(any())).thenReturn(new NotificationListResult(
-        CursorResult.of(List.of(notification()), null), 1L));
+        List.of(notification()), null, false, 1L));
 
     mockMvc.perform(get("/api/v1/notifications").header("X-User-Id", USER_ID))
         .andExpect(status().isOk())
