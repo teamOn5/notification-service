@@ -9,9 +9,10 @@ X-User-Id: {{userId}}
 GET {{host}}/api/v1/notifications?category=LIVE&is_read=false&size=10
 X-User-Id: {{userId}}
 
-### [조회] 다음 페이지 (cursor는 이전 응답의 next_cursor 값으로 교체)
-GET {{host}}/api/v1/notifications?cursor=cursor-value-from-next_cursor
-X-User-Id: {{userId}}
+# 다음 페이지: 이전 응답의 next_cursor 값으로 cursor를 바꾼 뒤 주석을 해제해서 사용한다.
+# ### [조회] 다음 페이지
+# GET {{host}}/api/v1/notifications?cursor=cursor-value-from-next_cursor
+# X-User-Id: {{userId}}
 
 ### [조회] 401 - 비로그인
 GET {{host}}/api/v1/notifications
