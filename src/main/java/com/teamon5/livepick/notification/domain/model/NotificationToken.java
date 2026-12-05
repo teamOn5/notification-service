@@ -51,6 +51,25 @@ public class NotificationToken {
         null);
   }
 
+  public NotificationToken reactivate(UUID userId, String deviceName) {
+    ModelValidator.requireNonNull(userId, INVALID_NOTIFICATION_TOKEN, "userId");
+    String nextDeviceName = deviceName == null ? this.deviceName : deviceName;
+    ModelValidator.checkMaxLength(
+        nextDeviceName, DEVICE_NAME_MAX_LENGTH, INVALID_NOTIFICATION_TOKEN, "deviceName");
+    return new NotificationToken(
+        id,
+        userId,
+        channelType,
+        token,
+        nextDeviceName,
+        TokenStatus.ACTIVE,
+        0,
+        null,
+        lastUsedAt,
+        createdAt,
+        updatedAt);
+  }
+
   public static NotificationToken restore(
       Long id,
       UUID userId,

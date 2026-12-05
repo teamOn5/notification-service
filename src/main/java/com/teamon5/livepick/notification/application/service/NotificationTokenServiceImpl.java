@@ -1,0 +1,56 @@
+package com.teamon5.livepick.notification.application.service;
+
+import com.msa.common.core.error.BusinessException;
+import com.msa.common.core.error.CommonErrorCode;
+import com.teamon5.livepick.notification.application.dto.NotificationTokenRegisterResult;
+import com.teamon5.livepick.notification.domain.enums.ChannelType;
+import com.teamon5.livepick.notification.domain.model.NotificationToken;
+import com.teamon5.livepick.notification.infrastructure.mysql.entity.NotificationTokenEntity;
+import com.teamon5.livepick.notification.infrastructure.mysql.mapper.NotificationTokenEntityMapper;
+import com.teamon5.livepick.notification.infrastructure.mysql.repository.NotificationTokenJpaRepository;
+import java.util.Optional;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class NotificationTokenServiceImpl implements NotificationTokenService {
+
+  private final NotificationTokenJpaRepository notificationTokenJpaRepository;
+
+  @Override
+  @Transactional
+  public NotificationTokenRegisterResult register(UUID userId, String token, String deviceName) {
+    requireLogin(userId);
+    Optional<NotificationTokenEntity> existing = notificationTokenJpaRepository.findByToken(token);
+    if (existing.isEmpty()) {
+      NotificationToken created =
+          NotificationToken.create(userId, ChannelType.PUSH, token, deviceName);
+      return new NotificationTokenRegisterResult(save(created), true);
+    }
+    NotificationToken reactivated = NotificationTokenEntityMapper.toDomain(existing.get())
+        .reactivate(userId, deviceName);
+    return new NotificationTokenRegisterResult(save(reactivated), false);
+  }
+
+  private void requireLogin(UUID userId) {
+    if (userId == null) {
+      throw new BusinessException(CommonErrorCode.UNAUTHORIZED);
+    }
+  }
+
+  // updatedAt은 flush 시점에 채워지므로 saveAndFlush로 저장한다.
+  // 같은 토큰이 동시에 신규 등록되면 unique 제약에서 막히므로 500 대신 409로 응답한다.
+  private NotificationToken save(NotificationToken token) {
+    try {
+      return NotificationTokenEntityMapper.toDomain(
+          notificationTokenJpaRepository.saveAndFlush(
+              NotificationTokenEntityMapper.toEntity(token)));
+    } catch (DataIntegrityViolationException e) {
+      throw new BusinessException(CommonErrorCode.CONFLICT, e);
+    }
+  }
+}
