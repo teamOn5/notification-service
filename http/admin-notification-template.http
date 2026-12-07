@@ -74,3 +74,23 @@ Content-Type: application/json
   "titleTemplate": "문의 답변",
   "contentTemplate": "답변이 등록됐어요"
 }
+
+### [조회] 알림 템플릿 목록 조회 (200)
+GET {{host}}/api/v1/admin/notifications/templates?page=0&size=20
+X-User-Role: {{adminRole}}
+
+### [조회] 필터 조회 - 타입, 채널, 사용 여부 (200)
+GET {{host}}/api/v1/admin/notifications/templates?notification_type=LIVE_STARTED&channel_type=PUSH&is_active=true
+X-User-Role: {{adminRole}}
+
+### [조회] 403 - 관리자가 아님
+GET {{host}}/api/v1/admin/notifications/templates
+X-User-Role: {{memberRole}}
+
+### [조회] 400 - 존재하지 않는 알림 타입 필터
+GET {{host}}/api/v1/admin/notifications/templates?notification_type=NOT_A_TYPE
+X-User-Role: {{adminRole}}
+
+### [조회] 400 - 페이지 크기 100 초과
+GET {{host}}/api/v1/admin/notifications/templates?size=101
+X-User-Role: {{adminRole}}
