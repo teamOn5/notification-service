@@ -10,6 +10,7 @@ public final class NotificationTemplateEntityMapper {
   public static NotificationTemplateEntity toEntity(NotificationTemplate template) {
     return new NotificationTemplateEntity(
         template.getId(),
+        template.getTemplateUuid(),
         template.getNotificationType(),
         template.getChannelType(),
         template.getTitleTemplate(),
@@ -22,6 +23,7 @@ public final class NotificationTemplateEntityMapper {
   public static NotificationTemplate toDomain(NotificationTemplateEntity entity) {
     return NotificationTemplate.restore(
         entity.getId(),
+        entity.getTemplateUuid(),
         entity.getNotificationType(),
         entity.getChannelType(),
         entity.getTitleTemplate(),

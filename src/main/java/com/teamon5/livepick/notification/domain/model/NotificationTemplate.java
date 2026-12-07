@@ -5,6 +5,7 @@ import static com.teamon5.livepick.notification.domain.exception.NotificationErr
 import com.teamon5.livepick.notification.domain.enums.ChannelType;
 import com.teamon5.livepick.notification.domain.enums.NotificationType;
 import java.time.LocalDateTime;
+import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -16,6 +17,7 @@ public class NotificationTemplate {
   private static final int TITLE_TEMPLATE_MAX_LENGTH = 50;
 
   private final Long id;
+  private final UUID templateUuid;
   private final NotificationType notificationType;
   private final ChannelType channelType;
   private final String titleTemplate;
@@ -28,7 +30,8 @@ public class NotificationTemplate {
       NotificationType notificationType,
       ChannelType channelType,
       String titleTemplate,
-      String contentTemplate) {
+      String contentTemplate,
+      boolean active) {
     ModelValidator.requireNonNull(
         notificationType, INVALID_NOTIFICATION_TEMPLATE, "notificationType");
     ModelValidator.requireNonNull(channelType, INVALID_NOTIFICATION_TEMPLATE, "channelType");
@@ -36,12 +39,25 @@ public class NotificationTemplate {
         titleTemplate, TITLE_TEMPLATE_MAX_LENGTH, INVALID_NOTIFICATION_TEMPLATE, "titleTemplate");
     ModelValidator.requireNotBlank(
         contentTemplate, INVALID_NOTIFICATION_TEMPLATE, "contentTemplate");
+    ModelValidator.requireTemplateVariables(
+        titleTemplate, INVALID_NOTIFICATION_TEMPLATE, "titleTemplate");
+    ModelValidator.requireTemplateVariables(
+        contentTemplate, INVALID_NOTIFICATION_TEMPLATE, "contentTemplate");
     return new NotificationTemplate(
-        null, notificationType, channelType, titleTemplate, contentTemplate, true, null, null);
+        null,
+        UUID.randomUUID(),
+        notificationType,
+        channelType,
+        titleTemplate,
+        contentTemplate,
+        active,
+        null,
+        null);
   }
 
   public static NotificationTemplate restore(
       Long id,
+      UUID templateUuid,
       NotificationType notificationType,
       ChannelType channelType,
       String titleTemplate,
@@ -51,6 +67,7 @@ public class NotificationTemplate {
       LocalDateTime updatedAt) {
     return new NotificationTemplate(
         id,
+        templateUuid,
         notificationType,
         channelType,
         titleTemplate,

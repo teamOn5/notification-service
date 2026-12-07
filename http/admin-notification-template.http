@@ -1,0 +1,76 @@
+@host = http://localhost:8101
+@adminRole = MANAGER
+@memberRole = MEMBER
+
+### [등록] 알림 템플릿 등록 (201)
+POST {{host}}/api/v1/admin/notifications/templates
+X-User-Role: {{adminRole}}
+Content-Type: application/json
+
+{
+  "notificationType": "LIVE_STARTED",
+  "channelType": "PUSH",
+  "titleTemplate": "예약한 라이브가 시작됐어요",
+  "contentTemplate": "{{live_title}} 라이브가 지금 시작됐어요",
+  "isActive": true
+}
+
+### [등록] 같은 알림 타입·채널 조합은 409
+POST {{host}}/api/v1/admin/notifications/templates
+X-User-Role: {{adminRole}}
+Content-Type: application/json
+
+{
+  "notificationType": "LIVE_STARTED",
+  "channelType": "PUSH",
+  "titleTemplate": "예약한 라이브가 시작됐어요",
+  "contentTemplate": "{{live_title}} 라이브가 지금 시작됐어요"
+}
+
+### [등록] 403 - 관리자가 아님
+POST {{host}}/api/v1/admin/notifications/templates
+X-User-Role: {{memberRole}}
+Content-Type: application/json
+
+{
+  "notificationType": "ORDER_DELIVERED",
+  "channelType": "IN_APP",
+  "titleTemplate": "배송 완료",
+  "contentTemplate": "주문하신 상품이 배송됐어요"
+}
+
+### [등록] 400 - 제목 템플릿 50자 초과
+POST {{host}}/api/v1/admin/notifications/templates
+X-User-Role: {{adminRole}}
+Content-Type: application/json
+
+{
+  "notificationType": "COUPON_EXPIRING",
+  "channelType": "EMAIL",
+  "titleTemplate": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "contentTemplate": "<p>쿠폰이 곧 만료돼요</p>"
+}
+
+### [등록] 400 - 변수 형식 오류 (닫히지 않은 {{)
+POST {{host}}/api/v1/admin/notifications/templates
+X-User-Role: {{adminRole}}
+Content-Type: application/json
+
+{
+  "notificationType": "INQUIRY_ANSWERED",
+  "channelType": "PUSH",
+  "titleTemplate": "문의 답변",
+  "contentTemplate": "{{inquiry_title} 답변이 등록됐어요"
+}
+
+### [등록] 400 - 존재하지 않는 채널
+POST {{host}}/api/v1/admin/notifications/templates
+X-User-Role: {{adminRole}}
+Content-Type: application/json
+
+{
+  "notificationType": "INQUIRY_ANSWERED",
+  "channelType": "SMS",
+  "titleTemplate": "문의 답변",
+  "contentTemplate": "답변이 등록됐어요"
+}
