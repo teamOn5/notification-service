@@ -6,6 +6,7 @@ import com.teamon5.livepick.notification.domain.enums.ChannelType;
 import com.teamon5.livepick.notification.domain.enums.NotificationType;
 import com.teamon5.livepick.notification.domain.model.NotificationTemplate;
 import java.time.LocalDateTime;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class NotificationTemplateEntityMapperTest {
@@ -15,7 +16,15 @@ class NotificationTemplateEntityMapperTest {
     LocalDateTime now = LocalDateTime.of(2026, 12, 1, 10, 0);
     NotificationTemplate template =
         NotificationTemplate.restore(
-            1L, NotificationType.LIVE_STARTED, ChannelType.PUSH, "제목", "내용", false, now, now);
+            1L,
+            UUID.randomUUID(),
+            NotificationType.LIVE_STARTED,
+            ChannelType.PUSH,
+            "제목",
+            "내용",
+            false,
+            now,
+            now);
 
     NotificationTemplate restored =
         NotificationTemplateEntityMapper.toDomain(
