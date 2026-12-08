@@ -11,6 +11,9 @@ import jakarta.validation.Valid;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -33,5 +36,32 @@ public class NotificationTokenController implements NotificationTokenControllerD
         notificationTokenService.register(userId, request.token(), request.deviceName());
     NotificationTokenResponse body = NotificationTokenResponse.from(result.token());
     return result.created() ? ApiResponses.created(body) : ApiResponses.ok(body);
+  }
+
+  @Override
+  @PatchMapping("/{tokenId}/deactivate")
+  public ResponseEntity<ApiResponse<Void>> deactivateToken(
+      @RequestHeader(value = "X-User-Id", required = false) UUID userId,
+      @PathVariable UUID tokenId) {
+    notificationTokenService.deactivate(userId, tokenId);
+    return ApiResponses.ok();
+  }
+
+  @Override
+  @PatchMapping("/{tokenId}/activate")
+  public ResponseEntity<ApiResponse<Void>> activateToken(
+      @RequestHeader(value = "X-User-Id", required = false) UUID userId,
+      @PathVariable UUID tokenId) {
+    notificationTokenService.activate(userId, tokenId);
+    return ApiResponses.ok();
+  }
+
+  @Override
+  @DeleteMapping("/{tokenId}")
+  public ResponseEntity<ApiResponse<Void>> deleteToken(
+      @RequestHeader(value = "X-User-Id", required = false) UUID userId,
+      @PathVariable UUID tokenId) {
+    notificationTokenService.delete(userId, tokenId);
+    return ApiResponses.ok();
   }
 }

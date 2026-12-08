@@ -96,12 +96,87 @@ class NotificationTokenTest {
         .isEqualTo(NotificationErrorCode.INVALID_NOTIFICATION_TOKEN);
   }
 
+  @Test
+  void 생성하면_외부_노출용_UUID가_발급된다() {
+    NotificationToken token =
+        NotificationToken.create(USER_ID, ChannelType.PUSH, "fcm-token", null);
+
+    assertThat(token.getUuid()).isNotNull();
+  }
+
+  @Test
+  void 비활성화하면_INACTIVE가_되고_다른_값은_그대로다() {
+    NotificationToken before = restored("iPhone 16", TokenStatus.ACTIVE, 2, "UNREGISTERED");
+
+    NotificationToken after = before.deactivate();
+
+    assertThat(after.getStatus()).isEqualTo(TokenStatus.INACTIVE);
+    assertThat(after.getUuid()).isEqualTo(before.getUuid());
+    assertThat(after.getUserId()).isEqualTo(USER_ID);
+    assertThat(after.getFailureCount()).isEqualTo(2);
+    assertThat(after.getDeviceName()).isEqualTo("iPhone 16");
+  }
+
+  @Test
+  void 활성화하면_ACTIVE가_되고_실패_이력이_초기화된다() {
+    NotificationToken before = restored("iPhone 16", TokenStatus.INACTIVE, 5, "UNREGISTERED");
+
+    NotificationToken after = before.activate();
+
+    assertThat(after.getStatus()).isEqualTo(TokenStatus.ACTIVE);
+    assertThat(after.getUuid()).isEqualTo(before.getUuid());
+    assertThat(after.getFailureCount()).isZero();
+    assertThat(after.getFailureReason()).isNull();
+    assertThat(after.getDeviceName()).isEqualTo("iPhone 16");
+  }
+
+  @Test
+  void 다른_회원의_토큰이면_소유자_확인에서_예외() {
+    NotificationToken token = restored("iPhone 16", TokenStatus.ACTIVE, 0, null);
+
+    assertThatThrownBy(() -> token.requireOwnedBy(NEW_USER_ID))
+        .isInstanceOf(BusinessException.class)
+        .extracting(e -> ((BusinessException) e).getErrorCode())
+        .isEqualTo(NotificationErrorCode.NOTIFICATION_TOKEN_FORBIDDEN);
+  }
+
+  @Test
+  void 이메일_토큰은_삭제할_수_없다() {
+    NotificationToken token = restoredWithChannel(ChannelType.EMAIL);
+
+    assertThatThrownBy(token::requireDeletable)
+        .isInstanceOf(BusinessException.class)
+        .extracting(e -> ((BusinessException) e).getErrorCode())
+        .isEqualTo(NotificationErrorCode.NOTIFICATION_TOKEN_DELETE_FORBIDDEN);
+  }
+
+  @Test
+  void 푸시_토큰은_삭제할_수_있다() {
+    NotificationToken token = restoredWithChannel(ChannelType.PUSH);
+
+    token.requireDeletable();
+  }
+
   private static NotificationToken restored(
       String deviceName, TokenStatus status, int failureCount, String failureReason) {
+    return restoredWithChannel(ChannelType.PUSH, deviceName, status, failureCount, failureReason);
+  }
+
+  private static NotificationToken restoredWithChannel(ChannelType channelType) {
+    return restoredWithChannel(channelType, "iPhone 16", TokenStatus.ACTIVE, 0, null);
+  }
+
+  private static NotificationToken restoredWithChannel(
+      ChannelType channelType,
+      String deviceName,
+      TokenStatus status,
+      int failureCount,
+      String failureReason) {
     return NotificationToken.restore(
         1L,
+        UUID.randomUUID(),
         USER_ID,
-        ChannelType.PUSH,
+        channelType,
         "fcm-token",
         deviceName,
         status,
@@ -111,4 +186,5 @@ class NotificationTokenTest {
         LocalDateTime.of(2026, 12, 1, 20, 0),
         LocalDateTime.of(2026, 12, 1, 20, 0));
   }
+
 }

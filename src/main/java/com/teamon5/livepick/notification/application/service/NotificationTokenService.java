@@ -6,4 +6,10 @@ import java.util.UUID;
 public interface NotificationTokenService {
 
   NotificationTokenRegisterResult register(UUID userId, String token, String deviceName);
+
+  void deactivate(UUID userId, UUID tokenId);
+
+  void activate(UUID userId, UUID tokenId);
+
+  void delete(UUID userId, UUID tokenId);
 }

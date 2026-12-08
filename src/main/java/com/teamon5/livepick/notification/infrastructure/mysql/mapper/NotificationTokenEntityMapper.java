@@ -10,6 +10,7 @@ public final class NotificationTokenEntityMapper {
   public static NotificationTokenEntity toEntity(NotificationToken token) {
     return new NotificationTokenEntity(
         token.getId(),
+        token.getUuid(),
         token.getUserId(),
         token.getChannelType(),
         token.getToken(),
@@ -25,6 +26,7 @@ public final class NotificationTokenEntityMapper {
   public static NotificationToken toDomain(NotificationTokenEntity entity) {
     return NotificationToken.restore(
         entity.getId(),
+        entity.getUuid(),
         entity.getUserId(),
         entity.getChannelType(),
         entity.getToken(),

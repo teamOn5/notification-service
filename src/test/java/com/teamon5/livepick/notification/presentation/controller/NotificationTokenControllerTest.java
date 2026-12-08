@@ -3,8 +3,11 @@ package com.teamon5.livepick.notification.presentation.controller;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -24,6 +27,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 class NotificationTokenControllerTest {
 
   private static final UUID USER_ID = UUID.randomUUID();
+  private static final UUID TOKEN_ID = UUID.fromString("33333333-3333-4333-8333-333333333333");
   private static final LocalDateTime AT = LocalDateTime.of(2026, 12, 1, 20, 0);
 
   private final NotificationTokenService service = mock(NotificationTokenService.class);
@@ -40,11 +44,11 @@ class NotificationTokenControllerTest {
             .contentType(MediaType.APPLICATION_JSON)
             .content("{\"token\": \"fcm-token\", \"deviceName\": \"iPhone 16\"}"))
         .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.data.tokenId").value(TOKEN_ID.toString()))
         .andExpect(jsonPath("$.data.channelType").value("PUSH"))
         .andExpect(jsonPath("$.data.status").value("ACTIVE"))
         .andExpect(jsonPath("$.data.updatedAt").value("2026-12-01T20:00:00+09:00"))
-        .andExpect(jsonPath("$.data.id").doesNotExist())
-        .andExpect(jsonPath("$.data.tokenId").doesNotExist());
+        .andExpect(jsonPath("$.data.id").doesNotExist());
   }
 
   @Test
@@ -80,9 +84,42 @@ class NotificationTokenControllerTest {
     verifyNoInteractions(service);
   }
 
+  @Test
+  void 토큰을_비활성화하면_서비스에_사용자와_토큰_ID를_넘긴다() throws Exception {
+    mockMvc.perform(patch("/api/v1/notification-tokens/{tokenId}/deactivate", TOKEN_ID)
+            .header("X-User-Id", USER_ID))
+        .andExpect(status().isOk());
+    verify(service).deactivate(USER_ID, TOKEN_ID);
+  }
+
+  @Test
+  void 토큰을_활성화하면_서비스에_사용자와_토큰_ID를_넘긴다() throws Exception {
+    mockMvc.perform(patch("/api/v1/notification-tokens/{tokenId}/activate", TOKEN_ID)
+            .header("X-User-Id", USER_ID))
+        .andExpect(status().isOk());
+    verify(service).activate(USER_ID, TOKEN_ID);
+  }
+
+  @Test
+  void 토큰을_삭제하면_서비스에_사용자와_토큰_ID를_넘긴다() throws Exception {
+    mockMvc.perform(delete("/api/v1/notification-tokens/{tokenId}", TOKEN_ID)
+            .header("X-User-Id", USER_ID))
+        .andExpect(status().isOk());
+    verify(service).delete(USER_ID, TOKEN_ID);
+  }
+
+  @Test
+  void 토큰_ID가_UUID가_아니면_400이고_서비스를_호출하지_않는다() throws Exception {
+    mockMvc.perform(delete("/api/v1/notification-tokens/{tokenId}", "not-a-uuid")
+            .header("X-User-Id", USER_ID))
+        .andExpect(status().isBadRequest());
+    verifyNoInteractions(service);
+  }
+
   private static NotificationToken token() {
     return NotificationToken.restore(
         1L,
+        TOKEN_ID,
         USER_ID,
         ChannelType.PUSH,
         "fcm-token",
