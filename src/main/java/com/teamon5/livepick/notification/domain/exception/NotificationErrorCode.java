@@ -14,6 +14,7 @@ public enum NotificationErrorCode implements ErrorCode {
   NIGHT_REQUIRES_BENEFIT_COUPON(
       HttpStatus.BAD_REQUEST, "NOTI4007", "야간 알림은 혜택·쿠폰 알림 동의 후 켤 수 있습니다."),
   UNSUPPORTED_CATEGORY(HttpStatus.BAD_REQUEST, "NOTI4008", "지원하지 않는 카테고리입니다."),
+  NOTIFICATION_NOT_FOUND(HttpStatus.NOT_FOUND, "NOTI4040", "알림을 찾을 수 없습니다."),
   NOTIFICATION_TEMPLATE_FORBIDDEN(HttpStatus.FORBIDDEN, "NOTI4030", "관리자만 사용할 수 있습니다."),
   NOTIFICATION_TOKEN_FORBIDDEN(HttpStatus.FORBIDDEN, "NOTI4031", "내 기기 토큰만 변경할 수 있습니다."),
   NOTIFICATION_TOKEN_DELETE_FORBIDDEN(
