@@ -8,14 +8,25 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.msa.common.core.error.BusinessException;
+import com.msa.common.core.error.CommonErrorCode;
+import com.msa.common.core.page.PageResult;
 import com.teamon5.livepick.notification.application.dto.NotificationTemplateRegisterCommand;
+import com.teamon5.livepick.notification.application.dto.NotificationTemplateSearchQuery;
 import com.teamon5.livepick.notification.domain.enums.ChannelType;
 import com.teamon5.livepick.notification.domain.enums.NotificationType;
 import com.teamon5.livepick.notification.domain.exception.NotificationErrorCode;
 import com.teamon5.livepick.notification.domain.model.NotificationTemplate;
+import com.teamon5.livepick.notification.infrastructure.mysql.entity.NotificationTemplateEntity;
 import com.teamon5.livepick.notification.infrastructure.mysql.repository.NotificationTemplateJpaRepository;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 
 class NotificationTemplateServiceImplTest {
 
@@ -62,6 +73,57 @@ class NotificationTemplateServiceImplTest {
         .isInstanceOf(BusinessException.class)
         .extracting(e -> ((BusinessException) e).getErrorCode())
         .isEqualTo(NotificationErrorCode.DUPLICATE_NOTIFICATION_TEMPLATE);
+  }
+
+  @Test
+  void 관리자가_아니면_목록_조회도_403_예외이고_조회하지_않는다() {
+    assertThatThrownBy(() -> service.search("MEMBER", searchQuery(0, 20)))
+        .isInstanceOf(BusinessException.class)
+        .extracting(e -> ((BusinessException) e).getErrorCode())
+        .isEqualTo(NotificationErrorCode.NOTIFICATION_TEMPLATE_FORBIDDEN);
+    verifyNoInteractions(repository);
+  }
+
+  @Test
+  void 관리자가_조회하면_페이지_결과와_전체_개수를_반환한다() {
+    NotificationTemplateEntity entity = new NotificationTemplateEntity(
+        1L, UUID.randomUUID(), NotificationType.LIVE_STARTED, ChannelType.PUSH,
+        "제목", "{{live_title}} 시작", true,
+        LocalDateTime.of(2026, 12, 1, 20, 0), LocalDateTime.of(2026, 12, 1, 20, 0));
+    when(repository.findAll(any(Specification.class), any(Pageable.class)))
+        .thenReturn(new PageImpl<>(List.of(entity), PageRequest.of(0, 20), 25));
+
+    PageResult<NotificationTemplate> result = service.search("MANAGER", searchQuery(0, 20));
+
+    assertThat(result.content()).hasSize(1);
+    assertThat(result.content().get(0).getNotificationType())
+        .isEqualTo(NotificationType.LIVE_STARTED);
+    assertThat(result.page()).isZero();
+    assertThat(result.size()).isEqualTo(20);
+    assertThat(result.totalElements()).isEqualTo(25);
+    assertThat(result.totalPages()).isEqualTo(2);
+  }
+
+  @Test
+  void 페이지_번호가_음수이면_400_예외이다() {
+    assertThatThrownBy(() -> service.search("MANAGER", searchQuery(-1, 20)))
+        .isInstanceOf(BusinessException.class)
+        .extracting(e -> ((BusinessException) e).getErrorCode())
+        .isEqualTo(CommonErrorCode.INVALID_INPUT);
+    verifyNoInteractions(repository);
+  }
+
+  @Test
+  void 페이지_크기가_100을_넘으면_400_예외이다() {
+    assertThatThrownBy(() -> service.search("MANAGER", searchQuery(0, 101)))
+        .isInstanceOf(BusinessException.class)
+        .extracting(e -> ((BusinessException) e).getErrorCode())
+        .isEqualTo(CommonErrorCode.INVALID_INPUT);
+    verifyNoInteractions(repository);
+  }
+
+  private NotificationTemplateSearchQuery searchQuery(int page, int size) {
+    return new NotificationTemplateSearchQuery(null, null, null, page, size);
   }
 
   private NotificationTemplateRegisterCommand command() {

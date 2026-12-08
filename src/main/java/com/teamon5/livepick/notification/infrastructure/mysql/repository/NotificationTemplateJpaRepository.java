@@ -2,6 +2,8 @@ package com.teamon5.livepick.notification.infrastructure.mysql.repository;
 
 import com.teamon5.livepick.notification.infrastructure.mysql.entity.NotificationTemplateEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 public interface NotificationTemplateJpaRepository
-    extends JpaRepository<NotificationTemplateEntity, Long> {}
+    extends JpaRepository<NotificationTemplateEntity, Long>,
+        JpaSpecificationExecutor<NotificationTemplateEntity> {}
