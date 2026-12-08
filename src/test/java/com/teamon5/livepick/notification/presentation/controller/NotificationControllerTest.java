@@ -5,14 +5,19 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.msa.common.core.error.BusinessException;
 import com.msa.common.web.exception.GlobalExceptionHandler;
 import com.teamon5.livepick.notification.application.dto.NotificationListResult;
+import com.teamon5.livepick.notification.application.dto.NotificationReadResult;
 import com.teamon5.livepick.notification.application.service.NotificationQueryService;
+import com.teamon5.livepick.notification.application.service.NotificationReadService;
 import com.teamon5.livepick.notification.domain.enums.NotificationCategory;
 import com.teamon5.livepick.notification.domain.enums.NotificationType;
+import com.teamon5.livepick.notification.domain.exception.NotificationErrorCode;
 import com.teamon5.livepick.notification.domain.model.Notification;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -25,12 +30,50 @@ class NotificationControllerTest {
 
   private static final UUID USER_ID = UUID.randomUUID();
   private static final LocalDateTime CREATED_AT = LocalDateTime.of(2026, 12, 1, 20, 0);
+  private static final LocalDateTime READ_AT = LocalDateTime.of(2026, 12, 1, 20, 5);
 
   private final NotificationQueryService service = mock(NotificationQueryService.class);
+  private final NotificationReadService readService = mock(NotificationReadService.class);
   private final MockMvc mockMvc = MockMvcBuilders.standaloneSetup(
-          new NotificationController(service))
+          new NotificationController(service, readService))
       .setControllerAdvice(new GlobalExceptionHandler())
       .build();
+
+  @Test
+  void 알림을_읽음_처리하면_200과_읽음_상태를_반환한다() throws Exception {
+    UUID notificationId = UUID.randomUUID();
+    when(readService.read(USER_ID, notificationId)).thenReturn(new NotificationReadResult(
+        notification(notificationId, true, READ_AT), 2L));
+
+    mockMvc.perform(patch("/api/v1/notifications/{id}/read", notificationId)
+            .header("X-User-Id", USER_ID))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.notificationId").value(notificationId.toString()))
+        .andExpect(jsonPath("$.data.isRead").value(true))
+        .andExpect(jsonPath("$.data.readAt").value("2026-12-01T20:05:00+09:00"))
+        .andExpect(jsonPath("$.data.unreadCount").value(2));
+  }
+
+  @Test
+  void 본인_알림이_아니면_404와_NOTI4040을_반환한다() throws Exception {
+    UUID notificationId = UUID.randomUUID();
+    when(readService.read(USER_ID, notificationId))
+        .thenThrow(new BusinessException(NotificationErrorCode.NOTIFICATION_NOT_FOUND));
+
+    mockMvc.perform(patch("/api/v1/notifications/{id}/read", notificationId)
+            .header("X-User-Id", USER_ID))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.code").value("NOTI4040"));
+  }
+
+  @Test
+  void 알림_ID가_UUID가_아니면_400이고_서비스를_호출하지_않는다() throws Exception {
+    mockMvc.perform(patch("/api/v1/notifications/not-uuid/read")
+            .header("X-User-Id", USER_ID))
+        .andExpect(status().isBadRequest());
+    verifyNoInteractions(readService);
+  }
+
 
   @Test
   void 알림_목록을_조회하면_200과_응답_형식으로_반환한다() throws Exception {
@@ -73,9 +116,13 @@ class NotificationControllerTest {
   }
 
   private Notification notification() {
+    return notification(UUID.randomUUID(), false, null);
+  }
+
+  private Notification notification(UUID notificationUuid, boolean read, LocalDateTime readAt) {
     return Notification.restore(
         1L,
-        UUID.randomUUID(),
+        notificationUuid,
         USER_ID,
         UUID.randomUUID(),
         null,
@@ -86,8 +133,8 @@ class NotificationControllerTest {
         "겨울 니트 특가 라이브가 지금 시작됐어요",
         "{\"live_id\":\"live-uuid\"}",
         "/lives/live-uuid",
-        false,
-        null,
+        read,
+        readAt,
         CREATED_AT,
         null);
   }

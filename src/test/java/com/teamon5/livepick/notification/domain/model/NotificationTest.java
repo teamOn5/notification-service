@@ -7,6 +7,7 @@ import com.msa.common.core.error.BusinessException;
 import com.teamon5.livepick.notification.domain.enums.NotificationCategory;
 import com.teamon5.livepick.notification.domain.enums.NotificationType;
 import com.teamon5.livepick.notification.domain.exception.NotificationErrorCode;
+import java.time.LocalDateTime;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -88,6 +89,28 @@ class NotificationTest {
                     null,
                     PAYLOAD,
                     null))
+        .isInstanceOf(BusinessException.class)
+        .extracting(e -> ((BusinessException) e).getErrorCode())
+        .isEqualTo(NotificationErrorCode.INVALID_NOTIFICATION);
+  }
+
+  @Test
+  void 읽음_처리하면_읽음_상태와_읽은_시각이_채워진다() {
+    LocalDateTime readAt = LocalDateTime.of(2026, 12, 1, 20, 5);
+    Notification notification = create("라이브 시작", null, PAYLOAD, null);
+
+    Notification read = notification.read(readAt);
+
+    assertThat(read.isRead()).isTrue();
+    assertThat(read.getReadAt()).isEqualTo(readAt);
+    assertThat(read.getNotificationUuid()).isEqualTo(notification.getNotificationUuid());
+  }
+
+  @Test
+  void 읽은_시각이_없으면_예외() {
+    Notification notification = create("라이브 시작", null, PAYLOAD, null);
+
+    assertThatThrownBy(() -> notification.read(null))
         .isInstanceOf(BusinessException.class)
         .extracting(e -> ((BusinessException) e).getErrorCode())
         .isEqualTo(NotificationErrorCode.INVALID_NOTIFICATION);

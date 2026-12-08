@@ -2,6 +2,7 @@ package com.teamon5.livepick.notification.presentation.controller.docs;
 
 import com.msa.common.web.response.ApiResponse;
 import com.teamon5.livepick.notification.presentation.dto.NotificationListResponse;
+import com.teamon5.livepick.notification.presentation.dto.NotificationReadResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -31,4 +32,17 @@ public interface NotificationControllerDocs {
       @Parameter(description = "false면 안 읽은 알림만. 생략하면 전체") Boolean isRead,
       @Parameter(description = "이전 응답의 next_cursor") String cursor,
       @Parameter(description = "1~50, 기본 20") @Min(1) @Max(50) int size);
-}
+
+  @Operation(summary = "알림 읽음 처리",
+      description = "로그인 회원 본인의 알림을 읽음 처리한다. 이미 읽은 알림이면 read_at을 바꾸지 않는다.")
+  @ApiResponses({
+      @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
+          description = "읽음 처리 성공"),
+      @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404",
+          description = "알림 없음, 삭제됨, 다른 회원의 알림(NOTI4040)"),
+      @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401",
+          description = "로그인 필요")
+  })
+  ResponseEntity<ApiResponse<NotificationReadResponse>> readNotification(
+      @Parameter(description = "로그인 사용자 ID (Gateway가 X-User-Id 헤더로 전달)") UUID userId,
+      @Parameter(description = "알림 UUID") UUID notificationId);}

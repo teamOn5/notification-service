@@ -35,7 +35,7 @@ public record NotificationResponse(
         toOffset(notification.getCreatedAt()));
   }
 
-  private static OffsetDateTime toOffset(LocalDateTime time) {
+  static OffsetDateTime toOffset(LocalDateTime time) {
     return time == null ? null : time.atZone(SERVICE_ZONE).toOffsetDateTime();
   }
 }
