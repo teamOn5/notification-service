@@ -5,8 +5,10 @@ import com.teamon5.livepick.notification.domain.enums.TokenStatus;
 import com.teamon5.livepick.notification.domain.model.NotificationToken;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.util.UUID;
 
 public record NotificationTokenResponse(
+    UUID tokenId,
     ChannelType channelType,
     TokenStatus status,
     OffsetDateTime updatedAt) {
@@ -15,6 +17,7 @@ public record NotificationTokenResponse(
 
   public static NotificationTokenResponse from(NotificationToken token) {
     return new NotificationTokenResponse(
+        token.getUuid(),
         token.getChannelType(),
         token.getStatus(),
         token.getUpdatedAt().atZone(SERVICE_ZONE).toOffsetDateTime());

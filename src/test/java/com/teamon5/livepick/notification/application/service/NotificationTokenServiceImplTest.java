@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -12,19 +14,23 @@ import com.msa.common.core.error.CommonErrorCode;
 import com.teamon5.livepick.notification.application.dto.NotificationTokenRegisterResult;
 import com.teamon5.livepick.notification.domain.enums.ChannelType;
 import com.teamon5.livepick.notification.domain.enums.TokenStatus;
+import com.teamon5.livepick.notification.domain.exception.NotificationErrorCode;
 import com.teamon5.livepick.notification.domain.model.NotificationToken;
+import com.teamon5.livepick.notification.infrastructure.mysql.entity.NotificationTokenEntity;
 import com.teamon5.livepick.notification.infrastructure.mysql.mapper.NotificationTokenEntityMapper;
 import com.teamon5.livepick.notification.infrastructure.mysql.repository.NotificationTokenJpaRepository;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.dao.DataIntegrityViolationException;
 
 class NotificationTokenServiceImplTest {
 
   private static final UUID USER_ID = UUID.randomUUID();
   private static final UUID OTHER_USER_ID = UUID.randomUUID();
+  private static final UUID TOKEN_ID = UUID.randomUUID();
   private static final String TOKEN = "fcm-token";
   private static final LocalDateTime AT = LocalDateTime.of(2026, 12, 1, 20, 0);
 
@@ -95,9 +101,154 @@ class NotificationTokenServiceImplTest {
         .isEqualTo(CommonErrorCode.CONFLICT);
   }
 
+  @Test
+  void 내_토큰을_비활성화하면_INACTIVE로_저장한다() {
+    when(repository.findByUuid(TOKEN_ID))
+        .thenReturn(Optional.of(entity(USER_ID, ChannelType.PUSH)));
+    when(repository.saveAndFlush(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+    service.deactivate(USER_ID, TOKEN_ID);
+
+    assertThat(savedStatus()).isEqualTo(TokenStatus.INACTIVE);
+  }
+
+  @Test
+  void 이메일_토큰도_비활성화할_수_있다() {
+    when(repository.findByUuid(TOKEN_ID))
+        .thenReturn(Optional.of(entity(USER_ID, ChannelType.EMAIL)));
+    when(repository.saveAndFlush(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+    service.deactivate(USER_ID, TOKEN_ID);
+
+    assertThat(savedStatus()).isEqualTo(TokenStatus.INACTIVE);
+  }
+
+  private TokenStatus savedStatus() {
+    ArgumentCaptor<NotificationTokenEntity> captor =
+        ArgumentCaptor.forClass(NotificationTokenEntity.class);
+    verify(repository).saveAndFlush(captor.capture());
+    return captor.getValue().getStatus();
+  }
+
+  @Test
+  void 내_토큰을_활성화하면_ACTIVE로_저장한다() {
+    when(repository.findByUuid(TOKEN_ID))
+        .thenReturn(Optional.of(entity(USER_ID, ChannelType.PUSH)));
+    when(repository.saveAndFlush(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+    service.activate(USER_ID, TOKEN_ID);
+
+    assertThat(savedStatus()).isEqualTo(TokenStatus.ACTIVE);
+  }
+
+  @Test
+  void 다른_회원의_토큰은_활성화할_수_없다() {
+    when(repository.findByUuid(TOKEN_ID))
+        .thenReturn(Optional.of(entity(OTHER_USER_ID, ChannelType.PUSH)));
+
+    assertThatThrownBy(() -> service.activate(USER_ID, TOKEN_ID))
+        .isInstanceOf(BusinessException.class)
+        .extracting(e -> ((BusinessException) e).getErrorCode())
+        .isEqualTo(NotificationErrorCode.NOTIFICATION_TOKEN_FORBIDDEN);
+    verify(repository, never()).saveAndFlush(any());
+  }
+
+  @Test
+  void 다른_회원의_토큰은_비활성화할_수_없다() {
+    when(repository.findByUuid(TOKEN_ID))
+        .thenReturn(Optional.of(entity(OTHER_USER_ID, ChannelType.PUSH)));
+
+    assertThatThrownBy(() -> service.deactivate(USER_ID, TOKEN_ID))
+        .isInstanceOf(BusinessException.class)
+        .extracting(e -> ((BusinessException) e).getErrorCode())
+        .isEqualTo(NotificationErrorCode.NOTIFICATION_TOKEN_FORBIDDEN);
+    verify(repository, never()).saveAndFlush(any());
+  }
+
+  @Test
+  void 없는_토큰을_비활성화하면_404다() {
+    when(repository.findByUuid(TOKEN_ID)).thenReturn(Optional.empty());
+
+    assertThatThrownBy(() -> service.deactivate(USER_ID, TOKEN_ID))
+        .isInstanceOf(BusinessException.class)
+        .extracting(e -> ((BusinessException) e).getErrorCode())
+        .isEqualTo(NotificationErrorCode.NOTIFICATION_TOKEN_NOT_FOUND);
+  }
+
+  @Test
+  void 로그인하지_않으면_토큰을_비활성화할_수_없다() {
+    assertThatThrownBy(() -> service.deactivate(null, TOKEN_ID))
+        .isInstanceOf(BusinessException.class)
+        .extracting(e -> ((BusinessException) e).getErrorCode())
+        .isEqualTo(CommonErrorCode.UNAUTHORIZED);
+    verifyNoInteractions(repository);
+  }
+
+  @Test
+  void 내_푸시_토큰을_삭제하면_DB에서_지운다() {
+    when(repository.findByUuid(TOKEN_ID))
+        .thenReturn(Optional.of(entity(USER_ID, ChannelType.PUSH)));
+
+    service.delete(USER_ID, TOKEN_ID);
+
+    verify(repository).deleteByUuid(TOKEN_ID);
+  }
+
+  @Test
+  void 이메일_토큰은_삭제할_수_없고_DB를_건드리지_않는다() {
+    when(repository.findByUuid(TOKEN_ID))
+        .thenReturn(Optional.of(entity(USER_ID, ChannelType.EMAIL)));
+
+    assertThatThrownBy(() -> service.delete(USER_ID, TOKEN_ID))
+        .isInstanceOf(BusinessException.class)
+        .extracting(e -> ((BusinessException) e).getErrorCode())
+        .isEqualTo(NotificationErrorCode.NOTIFICATION_TOKEN_DELETE_FORBIDDEN);
+    verify(repository, never()).deleteByUuid(any());
+  }
+
+  @Test
+  void 다른_회원의_토큰은_삭제할_수_없다() {
+    when(repository.findByUuid(TOKEN_ID))
+        .thenReturn(Optional.of(entity(OTHER_USER_ID, ChannelType.PUSH)));
+
+    assertThatThrownBy(() -> service.delete(USER_ID, TOKEN_ID))
+        .isInstanceOf(BusinessException.class)
+        .extracting(e -> ((BusinessException) e).getErrorCode())
+        .isEqualTo(NotificationErrorCode.NOTIFICATION_TOKEN_FORBIDDEN);
+    verify(repository, never()).deleteByUuid(any());
+  }
+
+  @Test
+  void 없는_토큰을_삭제하면_404다() {
+    when(repository.findByUuid(TOKEN_ID)).thenReturn(Optional.empty());
+
+    assertThatThrownBy(() -> service.delete(USER_ID, TOKEN_ID))
+        .isInstanceOf(BusinessException.class)
+        .extracting(e -> ((BusinessException) e).getErrorCode())
+        .isEqualTo(NotificationErrorCode.NOTIFICATION_TOKEN_NOT_FOUND);
+    verify(repository, never()).deleteByUuid(any());
+  }
+
+  private static NotificationTokenEntity entity(UUID owner, ChannelType channelType) {
+    return NotificationTokenEntityMapper.toEntity(NotificationToken.restore(
+        1L,
+        TOKEN_ID,
+        owner,
+        channelType,
+        TOKEN,
+        "iPhone 16",
+        TokenStatus.ACTIVE,
+        0,
+        null,
+        null,
+        AT,
+        AT));
+  }
+
   private static NotificationToken restored(UUID userId, TokenStatus status, int failureCount) {
     return NotificationToken.restore(
         1L,
+        TOKEN_ID,
         userId,
         ChannelType.PUSH,
         TOKEN,
