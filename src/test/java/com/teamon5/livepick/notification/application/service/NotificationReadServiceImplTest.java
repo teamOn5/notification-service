@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -11,6 +12,7 @@ import static org.mockito.Mockito.when;
 
 import com.msa.common.core.error.BusinessException;
 import com.msa.common.core.error.CommonErrorCode;
+import com.teamon5.livepick.notification.application.dto.NotificationReadAllResult;
 import com.teamon5.livepick.notification.application.dto.NotificationReadResult;
 import com.teamon5.livepick.notification.domain.enums.NotificationCategory;
 import com.teamon5.livepick.notification.domain.enums.NotificationType;
@@ -81,6 +83,37 @@ class NotificationReadServiceImplTest {
         .isInstanceOf(BusinessException.class)
         .extracting(e -> ((BusinessException) e).getErrorCode())
         .isEqualTo(CommonErrorCode.UNAUTHORIZED);
+  }
+
+  @Test
+  void 모두_읽음_처리는_변경된_건수와_안_읽은_수를_반환한다() {
+    when(repository.markAllRead(eq(USER_ID), any(), isNull())).thenReturn(3);
+    when(repository.countByRecipientIdAndReadFalseAndDeletedAtIsNullAndCreatedAtGreaterThanEqual(
+        eq(USER_ID), any())).thenReturn(0L);
+
+    NotificationReadAllResult result = service.readAll(USER_ID, null);
+
+    assertThat(result.updatedCount()).isEqualTo(3);
+    assertThat(result.unreadCount()).isEqualTo(0L);
+  }
+
+  @Test
+  void 모두_읽음_처리는_카테고리를_그대로_전달한다() {
+    when(repository.markAllRead(eq(USER_ID), any(), eq(NotificationCategory.LIVE))).thenReturn(0);
+
+    NotificationReadAllResult result = service.readAll(USER_ID, NotificationCategory.LIVE);
+
+    assertThat(result.updatedCount()).isZero();
+    verify(repository).markAllRead(eq(USER_ID), any(), eq(NotificationCategory.LIVE));
+  }
+
+  @Test
+  void 모두_읽음_처리에서_로그인하지_않으면_UNAUTHORIZED_예외가_발생한다() {
+    assertThatThrownBy(() -> service.readAll(null, null))
+        .isInstanceOf(BusinessException.class)
+        .extracting(e -> ((BusinessException) e).getErrorCode())
+        .isEqualTo(CommonErrorCode.UNAUTHORIZED);
+    verify(repository, never()).markAllRead(any(), any(), any());
   }
 
   private NotificationEntity entity(boolean read, LocalDateTime readAt) {

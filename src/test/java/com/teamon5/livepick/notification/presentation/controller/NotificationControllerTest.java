@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.msa.common.core.error.BusinessException;
 import com.msa.common.web.exception.GlobalExceptionHandler;
 import com.teamon5.livepick.notification.application.dto.NotificationListResult;
+import com.teamon5.livepick.notification.application.dto.NotificationReadAllResult;
 import com.teamon5.livepick.notification.application.dto.NotificationReadResult;
 import com.teamon5.livepick.notification.application.service.NotificationQueryService;
 import com.teamon5.livepick.notification.application.service.NotificationReadService;
@@ -74,6 +75,37 @@ class NotificationControllerTest {
     verifyNoInteractions(readService);
   }
 
+  @Test
+  void 모두_읽음_처리하면_200과_변경_건수를_반환한다() throws Exception {
+    when(readService.readAll(USER_ID, null)).thenReturn(new NotificationReadAllResult(3, 0L));
+
+    mockMvc.perform(patch("/api/v1/notifications/read-all").header("X-User-Id", USER_ID))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.updatedCount").value(3))
+        .andExpect(jsonPath("$.data.unreadCount").value(0));
+  }
+
+  @Test
+  void 모두_읽음_처리에서_카테고리를_지정하면_서비스에_전달한다() throws Exception {
+    when(readService.readAll(USER_ID, NotificationCategory.LIVE))
+        .thenReturn(new NotificationReadAllResult(1, 4L));
+
+    mockMvc.perform(patch("/api/v1/notifications/read-all")
+            .header("X-User-Id", USER_ID)
+            .param("category", "LIVE"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.updatedCount").value(1));
+  }
+
+  @Test
+  void 모두_읽음_처리에서_지원하지_않는_카테고리이면_400과_NOTI4008을_반환한다() throws Exception {
+    mockMvc.perform(patch("/api/v1/notifications/read-all")
+            .header("X-User-Id", USER_ID)
+            .param("category", "UNKNOWN"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("NOTI4008"));
+    verifyNoInteractions(readService);
+  }
 
   @Test
   void 알림_목록을_조회하면_200과_응답_형식으로_반환한다() throws Exception {
