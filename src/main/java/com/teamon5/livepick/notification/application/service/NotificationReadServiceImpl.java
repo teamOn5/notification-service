@@ -2,7 +2,9 @@ package com.teamon5.livepick.notification.application.service;
 
 import com.msa.common.core.error.BusinessException;
 import com.msa.common.core.error.CommonErrorCode;
+import com.teamon5.livepick.notification.application.dto.NotificationReadAllResult;
 import com.teamon5.livepick.notification.application.dto.NotificationReadResult;
+import com.teamon5.livepick.notification.domain.enums.NotificationCategory;
 import com.teamon5.livepick.notification.domain.exception.NotificationErrorCode;
 import com.teamon5.livepick.notification.domain.model.Notification;
 import com.teamon5.livepick.notification.infrastructure.mysql.entity.NotificationEntity;
@@ -33,6 +35,15 @@ public class NotificationReadServiceImpl implements NotificationReadService {
       notification = save(notification.read(LocalDateTime.now(SERVICE_ZONE)));
     }
     return new NotificationReadResult(notification, countUnread(userId));
+  }
+
+  @Override
+  @Transactional
+  public NotificationReadAllResult readAll(UUID userId, NotificationCategory category) {
+    requireLogin(userId);
+    int updatedCount = notificationJpaRepository.markAllRead(
+        userId, LocalDateTime.now(SERVICE_ZONE), category);
+    return new NotificationReadAllResult(updatedCount, countUnread(userId));
   }
 
   private void requireLogin(UUID userId) {

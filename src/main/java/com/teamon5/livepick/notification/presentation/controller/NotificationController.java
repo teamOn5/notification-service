@@ -3,6 +3,7 @@ package com.teamon5.livepick.notification.presentation.controller;
 import com.msa.common.web.response.ApiResponse;
 import com.msa.common.web.response.ApiResponses;
 import com.teamon5.livepick.notification.application.dto.NotificationListResult;
+import com.teamon5.livepick.notification.application.dto.NotificationReadAllResult;
 import com.teamon5.livepick.notification.application.dto.NotificationReadResult;
 import com.teamon5.livepick.notification.application.dto.NotificationSearchQuery;
 import com.teamon5.livepick.notification.application.service.NotificationQueryService;
@@ -10,6 +11,7 @@ import com.teamon5.livepick.notification.application.service.NotificationReadSer
 import com.teamon5.livepick.notification.domain.enums.NotificationCategory;
 import com.teamon5.livepick.notification.presentation.controller.docs.NotificationControllerDocs;
 import com.teamon5.livepick.notification.presentation.dto.NotificationListResponse;
+import com.teamon5.livepick.notification.presentation.dto.NotificationReadAllResponse;
 import com.teamon5.livepick.notification.presentation.dto.NotificationReadResponse;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -50,6 +52,16 @@ public class NotificationController implements NotificationControllerDocs {
       @PathVariable UUID notificationId) {
     NotificationReadResult result = notificationReadService.read(userId, notificationId);
     return ApiResponses.ok(NotificationReadResponse.from(result));
+  }
+
+  @Override
+  @PatchMapping("/read-all")
+  public ResponseEntity<ApiResponse<NotificationReadAllResponse>> readAllNotifications(
+      @RequestHeader(value = "X-User-Id", required = false) UUID userId,
+      @RequestParam(required = false) String category) {
+    NotificationReadAllResult result =
+        notificationReadService.readAll(userId, parseCategory(category));
+    return ApiResponses.ok(NotificationReadAllResponse.from(result));
   }
 
   private NotificationCategory parseCategory(String category) {

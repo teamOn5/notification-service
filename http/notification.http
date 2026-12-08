@@ -44,3 +44,18 @@ X-User-Id: {{userId}}
 
 ### [읽음] 401 - 비로그인
 PATCH {{host}}/api/v1/notifications/{{notificationId}}/read
+
+### [모두 읽음] 전체 안 읽은 알림 읽음 처리
+PATCH {{host}}/api/v1/notifications/read-all
+X-User-Id: {{userId}}
+
+### [모두 읽음] 카테고리별 읽음 처리
+PATCH {{host}}/api/v1/notifications/read-all?category=LIVE
+X-User-Id: {{userId}}
+
+### [모두 읽음] 400 - 지원하지 않는 카테고리 (NOTI4008)
+PATCH {{host}}/api/v1/notifications/read-all?category=UNKNOWN
+X-User-Id: {{userId}}
+
+### [모두 읽음] 401 - 비로그인
+PATCH {{host}}/api/v1/notifications/read-all
