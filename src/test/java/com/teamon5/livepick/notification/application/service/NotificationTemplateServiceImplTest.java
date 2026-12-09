@@ -12,6 +12,7 @@ import com.msa.common.core.error.CommonErrorCode;
 import com.msa.common.core.page.PageResult;
 import com.teamon5.livepick.notification.application.dto.NotificationTemplateRegisterCommand;
 import com.teamon5.livepick.notification.application.dto.NotificationTemplateSearchQuery;
+import com.teamon5.livepick.notification.application.dto.NotificationTemplateUpdateCommand;
 import com.teamon5.livepick.notification.domain.enums.ChannelType;
 import com.teamon5.livepick.notification.domain.enums.NotificationType;
 import com.teamon5.livepick.notification.domain.exception.NotificationErrorCode;
@@ -20,6 +21,7 @@ import com.teamon5.livepick.notification.infrastructure.mysql.entity.Notificatio
 import com.teamon5.livepick.notification.infrastructure.mysql.repository.NotificationTemplateJpaRepository;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -120,6 +122,67 @@ class NotificationTemplateServiceImplTest {
         .extracting(e -> ((BusinessException) e).getErrorCode())
         .isEqualTo(CommonErrorCode.INVALID_INPUT);
     verifyNoInteractions(repository);
+  }
+
+  @Test
+  void 관리자가_아니면_수정_403_예외이고_조회하지_않는다() {
+    assertThatThrownBy(
+            () -> service.update("MEMBER", UUID.randomUUID(), updateCommand(null, null)))
+        .isInstanceOf(BusinessException.class)
+        .extracting(e -> ((BusinessException) e).getErrorCode())
+        .isEqualTo(NotificationErrorCode.NOTIFICATION_TEMPLATE_FORBIDDEN);
+    verifyNoInteractions(repository);
+  }
+
+  @Test
+  void 알림_타입이나_채널을_바꾸려_하면_400_예외이고_조회하지_않는다() {
+    NotificationTemplateUpdateCommand command =
+        new NotificationTemplateUpdateCommand(
+            NotificationType.ORDER_DELIVERED, null, "제목", null, null);
+
+    assertThatThrownBy(() -> service.update("MANAGER", UUID.randomUUID(), command))
+        .isInstanceOf(BusinessException.class)
+        .extracting(e -> ((BusinessException) e).getErrorCode())
+        .isEqualTo(NotificationErrorCode.IMMUTABLE_NOTIFICATION_TEMPLATE_TYPE_CHANNEL);
+    verifyNoInteractions(repository);
+  }
+
+  @Test
+  void 없는_템플릿이면_404_예외이다() {
+    when(repository.findByTemplateUuid(any())).thenReturn(Optional.empty());
+
+    assertThatThrownBy(
+            () -> service.update("MANAGER", UUID.randomUUID(), updateCommand("새 제목", null)))
+        .isInstanceOf(BusinessException.class)
+        .extracting(e -> ((BusinessException) e).getErrorCode())
+        .isEqualTo(NotificationErrorCode.NOTIFICATION_TEMPLATE_NOT_FOUND);
+  }
+
+  @Test
+  void 관리자가_제목과_사용_여부를_수정하면_바뀐_값을_저장한다() {
+    UUID templateUuid = UUID.randomUUID();
+    when(repository.findByTemplateUuid(templateUuid))
+        .thenReturn(Optional.of(entity(templateUuid)));
+    when(repository.saveAndFlush(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+    NotificationTemplate updated =
+        service.update("MANAGER", templateUuid, updateCommand("새 제목", false));
+
+    assertThat(updated.getTemplateUuid()).isEqualTo(templateUuid);
+    assertThat(updated.getTitleTemplate()).isEqualTo("새 제목");
+    assertThat(updated.getContentTemplate()).isEqualTo("{{live_title}} 시작");
+    assertThat(updated.isActive()).isFalse();
+  }
+
+  private NotificationTemplateEntity entity(UUID templateUuid) {
+    return new NotificationTemplateEntity(
+        1L, templateUuid, NotificationType.LIVE_STARTED, ChannelType.PUSH,
+        "제목", "{{live_title}} 시작", true,
+        LocalDateTime.of(2026, 12, 1, 20, 0), LocalDateTime.of(2026, 12, 1, 20, 0));
+  }
+
+  private NotificationTemplateUpdateCommand updateCommand(String title, Boolean active) {
+    return new NotificationTemplateUpdateCommand(null, null, title, null, active);
   }
 
   private NotificationTemplateSearchQuery searchQuery(int page, int size) {

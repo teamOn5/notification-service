@@ -4,6 +4,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -110,6 +111,45 @@ class AdminNotificationTemplateControllerTest {
     mockMvc.perform(get("/api/v1/admin/notifications/templates")
             .header("X-User-Role", "MANAGER")
             .param("notification_type", "NOT_A_TYPE"))
+        .andExpect(status().isBadRequest());
+  }
+
+  @Test
+  void 관리자가_수정하면_200과_수정된_템플릿을_응답한다() throws Exception {
+    UUID templateUuid = UUID.randomUUID();
+    when(service.update(any(), any(), any()))
+        .thenReturn(
+            NotificationTemplate.restore(
+                1L,
+                templateUuid,
+                NotificationType.LIVE_STARTED,
+                ChannelType.PUSH,
+                "예약한 라이브가 시작됐어요",
+                "{{shop_name}}의 {{live_title}} 라이브가 시작됐어요",
+                true,
+                LocalDateTime.of(2026, 12, 1, 20, 0),
+                LocalDateTime.of(2026, 12, 1, 20, 10)));
+
+    mockMvc.perform(patch("/api/v1/admin/notifications/templates/{templateId}", templateUuid)
+            .header("X-User-Role", "MANAGER")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"contentTemplate\": \"{{shop_name}}의 {{live_title}} 라이브가 시작됐어요\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.templateId").value(templateUuid.toString()))
+        .andExpect(jsonPath("$.data.notificationType").value("LIVE_STARTED"))
+        .andExpect(jsonPath("$.data.channelType").value("PUSH"))
+        .andExpect(jsonPath("$.data.titleTemplate").value("예약한 라이브가 시작됐어요"))
+        .andExpect(jsonPath("$.data.isActive").value(true))
+        .andExpect(jsonPath("$.data.updatedAt").value("2026-12-01T20:10:00+09:00"));
+  }
+
+  @Test
+  void 수정_제목_템플릿이_50자를_넘으면_400이다() throws Exception {
+    String title = "가".repeat(51);
+    mockMvc.perform(patch("/api/v1/admin/notifications/templates/{templateId}", UUID.randomUUID())
+            .header("X-User-Role", "MANAGER")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"titleTemplate\": \"" + title + "\"}"))
         .andExpect(status().isBadRequest());
   }
 
