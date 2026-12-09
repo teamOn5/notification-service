@@ -2,6 +2,7 @@ package com.teamon5.livepick.notification.application.facade;
 
 import com.msa.common.core.error.BusinessException;
 import com.msa.common.core.type.UserRole;
+import com.teamon5.livepick.notification.application.client.NotificationTestEventPublisher;
 import com.teamon5.livepick.notification.application.dto.NotificationSendCommand;
 import com.teamon5.livepick.notification.application.dto.NotificationSendResult;
 import com.teamon5.livepick.notification.application.dto.NotificationTestSendCommand;
@@ -9,6 +10,7 @@ import com.teamon5.livepick.notification.application.dto.NotificationTestSendRes
 import com.teamon5.livepick.notification.application.service.NotificationSendService;
 import com.teamon5.livepick.notification.application.service.NotificationTemplateService;
 import com.teamon5.livepick.notification.application.service.NotificationTokenService;
+import com.teamon5.livepick.notification.domain.enums.NotificationTestEventType;
 import com.teamon5.livepick.notification.domain.exception.NotificationErrorCode;
 import com.teamon5.livepick.notification.domain.model.NotificationTemplate;
 import com.teamon5.livepick.notification.domain.model.NotificationToken;
@@ -26,6 +28,7 @@ public class NotificationTestFacade {
   private final NotificationTemplateService notificationTemplateService;
   private final NotificationTokenService notificationTokenService;
   private final NotificationSendService notificationSendService;
+  private final NotificationTestEventPublisher notificationTestEventPublisher;
 
   public NotificationTestSendResult sendByTemplate(
       String userRole, UUID templateUuid, NotificationTestSendCommand command) {
@@ -33,6 +36,19 @@ public class NotificationTestFacade {
     NotificationTemplate template = notificationTemplateService.findByUuid(templateUuid);
     template.requireActive();
     return sendToRecipients(template, UUID.randomUUID(), command);
+  }
+
+  public String publishEvent(
+      String userRole, NotificationTestEventType eventType, NotificationTestSendCommand command) {
+    requireAdmin(userRole);
+    return notificationTestEventPublisher.publish(eventType, command);
+  }
+
+  public NotificationTestSendResult sendTestEvent(
+      NotificationTestEventType eventType, UUID eventId, NotificationTestSendCommand command) {
+    NotificationTemplate template =
+        notificationTemplateService.findActivePushTemplate(eventType.notificationType());
+    return sendToRecipients(template, eventId, command);
   }
 
   private NotificationTestSendResult sendToRecipients(

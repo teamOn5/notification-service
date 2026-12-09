@@ -62,3 +62,56 @@ Content-Type: application/json
   "variables": {}
 }
 
+### [이벤트 발송] 라이브 시작 이벤트를 발행하고 수신해 발송 (201, eventId 응답)
+POST {{host}}/api/v1/admin/notifications/test/events
+X-User-Role: {{adminRole}}
+Content-Type: application/json
+
+{
+  "eventType": "LIVE_STARTED",
+  "recipientUserIds": ["{{userId}}"],
+  "variables": {
+    "shop_name": "테스트샵",
+    "live_title": "여름 특가 라이브"
+  }
+}
+
+### [이벤트 발송] 쇼핑몰 구독 이벤트 (201)
+POST {{host}}/api/v1/admin/notifications/test/events
+X-User-Role: {{adminRole}}
+Content-Type: application/json
+
+{
+  "eventType": "SHOP_SUBSCRIBED",
+  "recipientUserIds": ["{{userId}}"]
+}
+
+### [이벤트 발송] 403 - 관리자가 아님
+POST {{host}}/api/v1/admin/notifications/test/events
+X-User-Role: {{memberRole}}
+Content-Type: application/json
+
+{
+  "eventType": "LIVE_STARTED",
+  "recipientUserIds": ["{{userId}}"]
+}
+
+### [이벤트 발송] 400 - 지원하지 않는 이벤트 종류
+POST {{host}}/api/v1/admin/notifications/test/events
+X-User-Role: {{adminRole}}
+Content-Type: application/json
+
+{
+  "eventType": "ORDER_CREATED",
+  "recipientUserIds": ["{{userId}}"]
+}
+
+### [이벤트 발송] 400 - 수신자 없음
+POST {{host}}/api/v1/admin/notifications/test/events
+X-User-Role: {{adminRole}}
+Content-Type: application/json
+
+{
+  "eventType": "LIVE_STARTED",
+  "recipientUserIds": []
+}
