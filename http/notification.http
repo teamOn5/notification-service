@@ -59,3 +59,26 @@ X-User-Id: {{userId}}
 
 ### [모두 읽음] 401 - 비로그인
 PATCH {{host}}/api/v1/notifications/read-all
+
+### [삭제] 알림 1건 삭제
+DELETE {{host}}/api/v1/notifications/{{notificationId}}
+X-User-Id: {{userId}}
+
+### [삭제] 401 - 비로그인
+DELETE {{host}}/api/v1/notifications/{{notificationId}}
+
+### [삭제] 404 - 없거나 이미 삭제된 알림, 다른 회원의 알림 (NOTI4040)
+DELETE {{host}}/api/v1/notifications/99999999-9999-4999-8999-999999999999
+X-User-Id: {{userId}}
+
+### [삭제] 읽은 알림 전체 일괄 삭제
+DELETE {{host}}/api/v1/notifications/read
+X-User-Id: {{userId}}
+
+### [삭제] 읽은 알림 카테고리별 일괄 삭제
+DELETE {{host}}/api/v1/notifications/read?category=LIVE
+X-User-Id: {{userId}}
+
+### [삭제] 400 - 지원하지 않는 카테고리 (NOTI4008)
+DELETE {{host}}/api/v1/notifications/read?category=UNKNOWN
+X-User-Id: {{userId}}

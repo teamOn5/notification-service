@@ -116,6 +116,19 @@ class NotificationTest {
         .isEqualTo(NotificationErrorCode.INVALID_NOTIFICATION);
   }
 
+  @Test
+  void 삭제하면_삭제_일자만_기록되고_나머지_값은_유지된다() {
+    Notification notification = create("라이브 시작", "본문", PAYLOAD, null);
+    LocalDateTime deletedAt = LocalDateTime.of(2026, 12, 9, 10, 0);
+
+    Notification deleted = notification.delete(deletedAt);
+
+    assertThat(deleted.getDeletedAt()).isEqualTo(deletedAt);
+    assertThat(deleted.getNotificationUuid()).isEqualTo(notification.getNotificationUuid());
+    assertThat(deleted.getTitle()).isEqualTo("라이브 시작");
+    assertThat(deleted.isRead()).isEqualTo(notification.isRead());
+  }
+
   private Notification create(String title, String content, String payload, String targetLink) {
     return Notification.create(
         RECIPIENT_ID,
