@@ -95,6 +95,27 @@ public class Notification {
         deletedAt);
   }
 
+  public Notification delete(LocalDateTime deletedAt) {
+    ModelValidator.requireNonNull(deletedAt, INVALID_NOTIFICATION, "deletedAt");
+    return new Notification(
+        id,
+        notificationUuid,
+        recipientId,
+        sourceEventId,
+        templateId,
+        notificationType,
+        category,
+        marketing,
+        title,
+        content,
+        payload,
+        targetLink,
+        read,
+        readAt,
+        createdAt,
+        deletedAt);
+  }
+
   public static Notification restore(
       Long id,
       UUID notificationUuid,

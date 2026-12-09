@@ -29,4 +29,20 @@ public interface NotificationJpaRepository
       @Param("recipientId") UUID recipientId,
       @Param("readAt") LocalDateTime readAt,
       @Param("category") NotificationCategory category);
+
+  @Modifying
+  @Query("update NotificationEntity n set n.deletedAt = :deletedAt "
+      + "where n.recipientId = :recipientId and n.read = true and n.deletedAt is null")
+  int softDeleteRead(
+      @Param("recipientId") UUID recipientId,
+      @Param("deletedAt") LocalDateTime deletedAt);
+
+  @Modifying
+  @Query("update NotificationEntity n set n.deletedAt = :deletedAt "
+      + "where n.recipientId = :recipientId and n.category = :category "
+      + "and n.read = true and n.deletedAt is null")
+  int softDeleteReadByCategory(
+      @Param("recipientId") UUID recipientId,
+      @Param("category") NotificationCategory category,
+      @Param("deletedAt") LocalDateTime deletedAt);
 }
