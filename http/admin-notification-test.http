@@ -1,0 +1,64 @@
+@host = http://localhost:8101
+@adminRole = MANAGER
+@memberRole = MEMBER
+@templateId = 여기에-PUSH-템플릿-UUID
+@userId = 여기에-수신자-사용자-UUID
+
+### [템플릿 발송] 템플릿 변수를 채워 수신자에게 발송 (200)
+POST {{host}}/api/v1/admin/notifications/test/templates/{{templateId}}/send
+X-User-Role: {{adminRole}}
+Content-Type: application/json
+
+{
+  "recipientUserIds": ["{{userId}}"],
+  "variables": {
+    "shop_name": "테스트샵",
+    "live_title": "여름 특가 라이브"
+  }
+}
+
+### [템플릿 발송] 403 - 관리자가 아님
+POST {{host}}/api/v1/admin/notifications/test/templates/{{templateId}}/send
+X-User-Role: {{memberRole}}
+Content-Type: application/json
+
+{
+  "recipientUserIds": ["{{userId}}"],
+  "variables": {
+    "shop_name": "테스트샵",
+    "live_title": "여름 특가 라이브"
+  }
+}
+
+### [템플릿 발송] 400 - 수신자 없음
+POST {{host}}/api/v1/admin/notifications/test/templates/{{templateId}}/send
+X-User-Role: {{adminRole}}
+Content-Type: application/json
+
+{
+  "recipientUserIds": [],
+  "variables": {}
+}
+
+### [템플릿 발송] 400 - 템플릿 변수 값 누락 (live_title 없음)
+POST {{host}}/api/v1/admin/notifications/test/templates/{{templateId}}/send
+X-User-Role: {{adminRole}}
+Content-Type: application/json
+
+{
+  "recipientUserIds": ["{{userId}}"],
+  "variables": {
+    "shop_name": "테스트샵"
+  }
+}
+
+### [템플릿 발송] 404 - 없는 템플릿
+POST {{host}}/api/v1/admin/notifications/test/templates/00000000-0000-0000-0000-000000000000/send
+X-User-Role: {{adminRole}}
+Content-Type: application/json
+
+{
+  "recipientUserIds": ["{{userId}}"],
+  "variables": {}
+}
+
