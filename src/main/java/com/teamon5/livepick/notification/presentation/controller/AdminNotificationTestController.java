@@ -5,6 +5,8 @@ import com.msa.common.web.response.ApiResponses;
 import com.teamon5.livepick.notification.application.dto.NotificationTestSendResult;
 import com.teamon5.livepick.notification.application.facade.NotificationTestFacade;
 import com.teamon5.livepick.notification.presentation.controller.docs.AdminNotificationTestControllerDocs;
+import com.teamon5.livepick.notification.presentation.dto.NotificationTestEventResponse;
+import com.teamon5.livepick.notification.presentation.dto.NotificationTestEventSendRequest;
 import com.teamon5.livepick.notification.presentation.dto.NotificationTestSendRequest;
 import com.teamon5.livepick.notification.presentation.dto.NotificationTestSendResponse;
 import jakarta.validation.Valid;
@@ -34,5 +36,16 @@ public class AdminNotificationTestController implements AdminNotificationTestCon
     NotificationTestSendResult result =
         notificationTestFacade.sendByTemplate(userRole, templateId, request.toCommand());
     return ApiResponses.ok(NotificationTestSendResponse.from(result));
+  }
+
+  @Override
+  @PostMapping("/events")
+  public ResponseEntity<ApiResponse<NotificationTestEventResponse>> sendByEvent(
+      @RequestHeader(value = "X-User-Role", required = false) String userRole,
+      @Valid @RequestBody NotificationTestEventSendRequest request) {
+    String eventId =
+        notificationTestFacade.publishEvent(
+            userRole, request.eventType(), request.toCommand());
+    return ApiResponses.created(new NotificationTestEventResponse(eventId, request.eventType()));
   }
 }

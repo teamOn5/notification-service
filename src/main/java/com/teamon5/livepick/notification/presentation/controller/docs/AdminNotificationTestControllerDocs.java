@@ -1,6 +1,8 @@
 package com.teamon5.livepick.notification.presentation.controller.docs;
 
 import com.msa.common.web.response.ApiResponse;
+import com.teamon5.livepick.notification.presentation.dto.NotificationTestEventResponse;
+import com.teamon5.livepick.notification.presentation.dto.NotificationTestEventSendRequest;
 import com.teamon5.livepick.notification.presentation.dto.NotificationTestSendRequest;
 import com.teamon5.livepick.notification.presentation.dto.NotificationTestSendResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -30,4 +32,19 @@ public interface AdminNotificationTestControllerDocs {
       @Parameter(description = "요청 사용자 권한 (Gateway가 X-User-Role 헤더로 전달)") String userRole,
       @Parameter(description = "템플릿 UUID") UUID templateId,
       NotificationTestSendRequest request);
+
+  @Operation(summary = "이벤트로 테스트 발송",
+      description = "선택한 이벤트를 테스트 토픽에 발행하고, 이 서비스가 수신해 PUSH 템플릿으로 발송한다. "
+          + "발행만 응답하며 발송 결과는 비동기로 처리된다. 응답의 eventId로 알림 이력을 찾을 수 있다.")
+  @ApiResponses({
+      @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201",
+          description = "이벤트 발행 완료"),
+      @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400",
+          description = "수신자 누락, 지원하지 않는 이벤트 종류"),
+      @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403",
+          description = "관리자가 아님")
+  })
+  ResponseEntity<ApiResponse<NotificationTestEventResponse>> sendByEvent(
+      @Parameter(description = "요청 사용자 권한 (Gateway가 X-User-Role 헤더로 전달)") String userRole,
+      NotificationTestEventSendRequest request);
 }

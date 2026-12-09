@@ -20,6 +20,9 @@ class AdminNotificationTestControllerTest {
   private static final String TEMPLATE_SEND_BODY =
       "{\"recipientUserIds\": [\"" + UUID.randomUUID() + "\"],"
           + " \"variables\": {\"live_title\": \"특가\"}}";
+  private static final String EVENT_BODY =
+      "{\"eventType\": \"LIVE_STARTED\", \"recipientUserIds\": [\"" + UUID.randomUUID() + "\"],"
+          + " \"variables\": {\"live_title\": \"특가\"}}";
 
   private final NotificationTestFacade facade = mock(NotificationTestFacade.class);
   private final MockMvc mockMvc =
@@ -49,6 +52,29 @@ class AdminNotificationTestControllerTest {
             .header("X-User-Role", "MANAGER")
             .contentType(MediaType.APPLICATION_JSON)
             .content("{\"recipientUserIds\": []}"))
+        .andExpect(status().isBadRequest());
+  }
+
+  @Test
+  void 관리자가_이벤트_테스트를_요청하면_201과_이벤트_ID를_응답한다() throws Exception {
+    when(facade.publishEvent(any(), any(), any())).thenReturn("event-1");
+
+    mockMvc.perform(post("/api/v1/admin/notifications/test/events")
+            .header("X-User-Role", "MANAGER")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(EVENT_BODY))
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.data.eventId").value("event-1"))
+        .andExpect(jsonPath("$.data.eventType").value("LIVE_STARTED"));
+  }
+
+  @Test
+  void 지원하지_않는_이벤트_종류면_400이다() throws Exception {
+    mockMvc.perform(post("/api/v1/admin/notifications/test/events")
+            .header("X-User-Role", "MANAGER")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"eventType\": \"NOT_AN_EVENT\", \"recipientUserIds\": [\""
+                + UUID.randomUUID() + "\"]}"))
         .andExpect(status().isBadRequest());
   }
 }
