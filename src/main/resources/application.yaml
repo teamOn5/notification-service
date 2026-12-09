@@ -38,6 +38,10 @@ spring:
     representation:
       uuid: standard
 
+notification:
+  fcm:
+    credentials-path: ${FCM_CREDENTIALS_PATH:}
+
 eureka:
   instance:
     prefer-ip-address: true
