@@ -4,11 +4,13 @@ import com.msa.common.core.error.BusinessException;
 import com.msa.common.core.error.CommonErrorCode;
 import com.teamon5.livepick.notification.application.dto.NotificationTokenRegisterResult;
 import com.teamon5.livepick.notification.domain.enums.ChannelType;
+import com.teamon5.livepick.notification.domain.enums.TokenStatus;
 import com.teamon5.livepick.notification.domain.exception.NotificationErrorCode;
 import com.teamon5.livepick.notification.domain.model.NotificationToken;
 import com.teamon5.livepick.notification.infrastructure.mysql.entity.NotificationTokenEntity;
 import com.teamon5.livepick.notification.infrastructure.mysql.mapper.NotificationTokenEntityMapper;
 import com.teamon5.livepick.notification.infrastructure.mysql.repository.NotificationTokenJpaRepository;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -43,6 +45,19 @@ public class NotificationTokenServiceImpl implements NotificationTokenService {
   public List<NotificationToken> getTokens(UUID userId) {
     requireLogin(userId);
     return notificationTokenJpaRepository.findAllByUserIdOrderByIdAsc(userId).stream()
+        .map(NotificationTokenEntityMapper::toDomain)
+        .toList();
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<NotificationToken> getActivePushTokens(Collection<UUID> userIds) {
+    if (userIds.isEmpty()) {
+      return List.of();
+    }
+    return notificationTokenJpaRepository
+        .findAllByUserIdInAndChannelTypeAndStatus(userIds, ChannelType.PUSH, TokenStatus.ACTIVE)
+        .stream()
         .map(NotificationTokenEntityMapper::toDomain)
         .toList();
   }

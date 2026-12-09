@@ -7,6 +7,7 @@ import com.msa.common.core.error.BusinessException;
 import com.teamon5.livepick.notification.domain.enums.ChannelType;
 import com.teamon5.livepick.notification.domain.enums.NotificationType;
 import com.teamon5.livepick.notification.domain.exception.NotificationErrorCode;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class NotificationTemplateTest {
@@ -159,5 +160,44 @@ class NotificationTemplateTest {
         .isInstanceOf(BusinessException.class)
         .extracting(e -> ((BusinessException) e).getErrorCode())
         .isEqualTo(NotificationErrorCode.INVALID_NOTIFICATION_TEMPLATE);
+  }
+
+  @Test
+  void 변수_값을_넣어_제목과_내용을_렌더링한다() {
+    NotificationTemplate template =
+        NotificationTemplate.create(
+            NotificationType.LIVE_STARTED,
+            ChannelType.PUSH,
+            "{{shop_name}} 라이브",
+            "{{live_title}} 라이브가 지금 시작됐어요",
+            true);
+
+    assertThat(template.renderTitle(Map.of("shop_name", "테스트샵"))).isEqualTo("테스트샵 라이브");
+    assertThat(template.renderContent(Map.of("live_title", "특가")))
+        .isEqualTo("특가 라이브가 지금 시작됐어요");
+  }
+
+  @Test
+  void 변수_값이_없으면_렌더링에서_예외() {
+    NotificationTemplate template =
+        NotificationTemplate.create(
+            NotificationType.LIVE_STARTED, ChannelType.PUSH, "제목", "{{live_title}} 시작", true);
+
+    assertThatThrownBy(() -> template.renderContent(Map.of()))
+        .isInstanceOf(BusinessException.class)
+        .extracting(e -> ((BusinessException) e).getErrorCode())
+        .isEqualTo(NotificationErrorCode.NOTIFICATION_TEMPLATE_VARIABLE_MISSING);
+  }
+
+  @Test
+  void 사용_중지된_템플릿은_발송_전_검사에서_예외() {
+    NotificationTemplate template =
+        NotificationTemplate.create(
+            NotificationType.LIVE_STARTED, ChannelType.PUSH, "제목", "내용", false);
+
+    assertThatThrownBy(template::requireActive)
+        .isInstanceOf(BusinessException.class)
+        .extracting(e -> ((BusinessException) e).getErrorCode())
+        .isEqualTo(NotificationErrorCode.INACTIVE_NOTIFICATION_TEMPLATE);
   }
 }

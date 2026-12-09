@@ -8,6 +8,8 @@ import com.msa.common.core.type.UserRole;
 import com.teamon5.livepick.notification.application.dto.NotificationTemplateRegisterCommand;
 import com.teamon5.livepick.notification.application.dto.NotificationTemplateSearchQuery;
 import com.teamon5.livepick.notification.application.dto.NotificationTemplateUpdateCommand;
+import com.teamon5.livepick.notification.domain.enums.ChannelType;
+import com.teamon5.livepick.notification.domain.enums.NotificationType;
 import com.teamon5.livepick.notification.domain.exception.NotificationErrorCode;
 import com.teamon5.livepick.notification.domain.model.NotificationTemplate;
 import com.teamon5.livepick.notification.infrastructure.mysql.entity.NotificationTemplateEntity;
@@ -78,6 +80,26 @@ public class NotificationTemplateServiceImpl implements NotificationTemplateServ
                 () -> new BusinessException(NotificationErrorCode.NOTIFICATION_TEMPLATE_NOT_FOUND));
     return save(
         template.update(command.titleTemplate(), command.contentTemplate(), command.active()));
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public NotificationTemplate findByUuid(UUID templateUuid) {
+    return notificationTemplateJpaRepository
+        .findByTemplateUuid(templateUuid)
+        .map(NotificationTemplateEntityMapper::toDomain)
+        .orElseThrow(
+            () -> new BusinessException(NotificationErrorCode.NOTIFICATION_TEMPLATE_NOT_FOUND));
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public NotificationTemplate findActivePushTemplate(NotificationType notificationType) {
+    return notificationTemplateJpaRepository
+        .findByNotificationTypeAndChannelTypeAndActiveTrue(notificationType, ChannelType.PUSH)
+        .map(NotificationTemplateEntityMapper::toDomain)
+        .orElseThrow(
+            () -> new BusinessException(NotificationErrorCode.NOTIFICATION_TEMPLATE_NOT_FOUND));
   }
 
   private void requireAdmin(String userRole) {

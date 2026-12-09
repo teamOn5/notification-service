@@ -14,5 +14,18 @@ public enum NotificationType {
   INQUIRY_CREATED,
   INQUIRY_UPDATED,
   INQUIRY_ANSWERED,
-  SHOP_SUBSCRIBED
+  SHOP_SUBSCRIBED;
+
+  public NotificationCategory category() {
+    return switch (this) {
+      case PAYMENT_COMPLETED, PAYMENT_CANCELED -> NotificationCategory.PAYMENT;
+      case ORDER_CANCELED -> NotificationCategory.ORDER;
+      case ORDER_DELIVERED -> NotificationCategory.DELIVERY;
+      case COUPON_EXPIRING -> NotificationCategory.BENEFIT_COUPON;
+      case LIVE_CREATED, LIVE_UPDATED, LIVE_STARTED, LIVE_CANCELED, LIVE_START_SCHEDULED ->
+          NotificationCategory.LIVE;
+      case INQUIRY_CREATED, INQUIRY_UPDATED, INQUIRY_ANSWERED -> NotificationCategory.INQUIRY;
+      case SHOP_SUBSCRIBED -> NotificationCategory.SHOP;
+    };
+  }
 }
