@@ -20,6 +20,7 @@ import com.teamon5.livepick.notification.infrastructure.mysql.entity.Notificatio
 import com.teamon5.livepick.notification.infrastructure.mysql.mapper.NotificationTokenEntityMapper;
 import com.teamon5.livepick.notification.infrastructure.mysql.repository.NotificationTokenJpaRepository;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -227,6 +228,35 @@ class NotificationTokenServiceImplTest {
         .extracting(e -> ((BusinessException) e).getErrorCode())
         .isEqualTo(NotificationErrorCode.NOTIFICATION_TOKEN_NOT_FOUND);
     verify(repository, never()).deleteByUuid(any());
+  }
+
+  @Test
+  void 내_토큰_목록을_조회하면_PUSH와_EMAIL을_등록_순서대로_돌려준다() {
+    NotificationTokenEntity push = entity(USER_ID, ChannelType.PUSH);
+    NotificationTokenEntity email = entity(USER_ID, ChannelType.EMAIL);
+    when(repository.findAllByUserIdOrderByIdAsc(USER_ID)).thenReturn(List.of(push, email));
+
+    List<NotificationToken> tokens = service.getTokens(USER_ID);
+
+    assertThat(tokens)
+        .extracting(NotificationToken::getChannelType)
+        .containsExactly(ChannelType.PUSH, ChannelType.EMAIL);
+  }
+
+  @Test
+  void 토큰이_없으면_빈_목록을_돌려준다() {
+    when(repository.findAllByUserIdOrderByIdAsc(USER_ID)).thenReturn(List.of());
+
+    assertThat(service.getTokens(USER_ID)).isEmpty();
+  }
+
+  @Test
+  void 로그인하지_않으면_토큰_목록을_조회할_수_없다() {
+    assertThatThrownBy(() -> service.getTokens(null))
+        .isInstanceOf(BusinessException.class)
+        .extracting(e -> ((BusinessException) e).getErrorCode())
+        .isEqualTo(CommonErrorCode.UNAUTHORIZED);
+    verifyNoInteractions(repository);
   }
 
   private static NotificationTokenEntity entity(UUID owner, ChannelType channelType) {

@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -18,6 +19,7 @@ import com.teamon5.livepick.notification.domain.enums.ChannelType;
 import com.teamon5.livepick.notification.domain.enums.TokenStatus;
 import com.teamon5.livepick.notification.domain.model.NotificationToken;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -82,6 +84,21 @@ class NotificationTokenControllerTest {
             .content("{\"token\": \"" + "a".repeat(256) + "\"}"))
         .andExpect(status().isBadRequest());
     verifyNoInteractions(service);
+  }
+
+  @Test
+  void 내_토큰_목록을_조회하면_200과_원본_토큰_값_없는_목록을_준다() throws Exception {
+    when(service.getTokens(USER_ID)).thenReturn(List.of(token()));
+
+    mockMvc.perform(get("/api/v1/notification-tokens")
+            .header("X-User-Id", USER_ID))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data[0].tokenId").value(TOKEN_ID.toString()))
+        .andExpect(jsonPath("$.data[0].channelType").value("PUSH"))
+        .andExpect(jsonPath("$.data[0].status").value("ACTIVE"))
+        .andExpect(jsonPath("$.data[0].deviceName").value("iPhone 16"))
+        .andExpect(jsonPath("$.data[0].updatedAt").value("2026-12-01T20:00:00+09:00"))
+        .andExpect(jsonPath("$.data[0].token").doesNotExist());
   }
 
   @Test

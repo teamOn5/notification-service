@@ -9,6 +9,7 @@ import com.teamon5.livepick.notification.domain.model.NotificationToken;
 import com.teamon5.livepick.notification.infrastructure.mysql.entity.NotificationTokenEntity;
 import com.teamon5.livepick.notification.infrastructure.mysql.mapper.NotificationTokenEntityMapper;
 import com.teamon5.livepick.notification.infrastructure.mysql.repository.NotificationTokenJpaRepository;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -35,6 +36,15 @@ public class NotificationTokenServiceImpl implements NotificationTokenService {
     NotificationToken reactivated = NotificationTokenEntityMapper.toDomain(existing.get())
         .reactivate(userId, deviceName);
     return new NotificationTokenRegisterResult(save(reactivated), false);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<NotificationToken> getTokens(UUID userId) {
+    requireLogin(userId);
+    return notificationTokenJpaRepository.findAllByUserIdOrderByIdAsc(userId).stream()
+        .map(NotificationTokenEntityMapper::toDomain)
+        .toList();
   }
 
   @Override

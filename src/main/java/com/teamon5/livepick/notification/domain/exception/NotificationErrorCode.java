@@ -19,7 +19,7 @@ public enum NotificationErrorCode implements ErrorCode {
   NOTIFICATION_TOKEN_FORBIDDEN(HttpStatus.FORBIDDEN, "NOTI4031", "내 기기 토큰만 변경할 수 있습니다."),
   NOTIFICATION_TOKEN_DELETE_FORBIDDEN(
       HttpStatus.FORBIDDEN, "NOTI4032", "푸시 토큰만 삭제할 수 있습니다. 이메일 토큰은 비활성화하세요."),
-  NOTIFICATION_TOKEN_NOT_FOUND(HttpStatus.NOT_FOUND, "NOTI4040", "토큰을 찾을 수 없습니다."),
+  NOTIFICATION_TOKEN_NOT_FOUND(HttpStatus.NOT_FOUND, "NOTI4041", "토큰을 찾을 수 없습니다."),
   DUPLICATE_NOTIFICATION_TEMPLATE(HttpStatus.CONFLICT, "NOTI4090", "이미 등록된 알림 타입·채널입니다.");
 
   private final HttpStatus status;
