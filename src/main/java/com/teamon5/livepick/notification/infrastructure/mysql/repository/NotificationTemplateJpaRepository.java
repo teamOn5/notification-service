@@ -1,5 +1,7 @@
 package com.teamon5.livepick.notification.infrastructure.mysql.repository;
 
+import com.teamon5.livepick.notification.domain.enums.ChannelType;
+import com.teamon5.livepick.notification.domain.enums.NotificationType;
 import com.teamon5.livepick.notification.infrastructure.mysql.entity.NotificationTemplateEntity;
 import java.util.Optional;
 import java.util.UUID;
@@ -11,4 +13,7 @@ public interface NotificationTemplateJpaRepository
         JpaSpecificationExecutor<NotificationTemplateEntity> {
 
   Optional<NotificationTemplateEntity> findByTemplateUuid(UUID templateUuid);
+
+  Optional<NotificationTemplateEntity> findByNotificationTypeAndChannelTypeAndActiveTrue(
+      NotificationType notificationType, ChannelType channelType);
 }

@@ -1,12 +1,17 @@
 package com.teamon5.livepick.notification.domain.model;
 
+import static com.teamon5.livepick.notification.domain.exception.NotificationErrorCode.INACTIVE_NOTIFICATION_TEMPLATE;
 import static com.teamon5.livepick.notification.domain.exception.NotificationErrorCode.INVALID_NOTIFICATION_TEMPLATE;
+import static com.teamon5.livepick.notification.domain.exception.NotificationErrorCode.NOTIFICATION_TEMPLATE_VARIABLE_MISSING;
 
 import com.msa.common.core.error.BusinessException;
 import com.teamon5.livepick.notification.domain.enums.ChannelType;
 import com.teamon5.livepick.notification.domain.enums.NotificationType;
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -16,6 +21,7 @@ import lombok.Getter;
 public class NotificationTemplate {
 
   private static final int TITLE_TEMPLATE_MAX_LENGTH = 50;
+  private static final Pattern VARIABLE = Pattern.compile("\\{\\{([A-Za-z_]\\w*)\\}\\}");
 
   private final Long id;
   private final UUID templateUuid;
@@ -87,6 +93,35 @@ public class NotificationTemplate {
         active == null ? this.active : active,
         createdAt,
         updatedAt);
+  }
+
+  public void requireActive() {
+    if (!active) {
+      throw new BusinessException(INACTIVE_NOTIFICATION_TEMPLATE);
+    }
+  }
+
+  public String renderTitle(Map<String, String> variables) {
+    return render(titleTemplate, variables);
+  }
+
+  public String renderContent(Map<String, String> variables) {
+    return render(contentTemplate, variables);
+  }
+
+  private static String render(String template, Map<String, String> variables) {
+    Matcher matcher = VARIABLE.matcher(template);
+    StringBuilder result = new StringBuilder();
+    while (matcher.find()) {
+      String name = matcher.group(1);
+      String value = variables.get(name);
+      if (value == null) {
+        throw new BusinessException(NOTIFICATION_TEMPLATE_VARIABLE_MISSING, name);
+      }
+      matcher.appendReplacement(result, Matcher.quoteReplacement(value));
+    }
+    matcher.appendTail(result);
+    return result.toString();
   }
 
   public static NotificationTemplate restore(

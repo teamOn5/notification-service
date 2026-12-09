@@ -14,6 +14,7 @@ import lombok.Getter;
 public class NotificationDelivery {
 
   private static final int SENT_TOKEN_MAX_LENGTH = 255;
+  private static final int FAILURE_REASON_MAX_LENGTH = 100;
 
   private final Long id;
   private final Long notificationId;
@@ -48,6 +49,44 @@ public class NotificationDelivery {
         null,
         null,
         null);
+  }
+
+  public NotificationDelivery sent(LocalDateTime sentAt) {
+    ModelValidator.requireNonNull(sentAt, INVALID_NOTIFICATION_DELIVERY, "sentAt");
+    return new NotificationDelivery(
+        id,
+        notificationId,
+        tokenId,
+        channelType,
+        sentToken,
+        DeliveryStatus.SENT,
+        attemptCount + 1,
+        null,
+        sentAt,
+        null,
+        createdAt);
+  }
+
+  public NotificationDelivery failed(String reason) {
+    return new NotificationDelivery(
+        id,
+        notificationId,
+        tokenId,
+        channelType,
+        sentToken,
+        DeliveryStatus.FAILED,
+        attemptCount + 1,
+        nextRetryAt,
+        sentAt,
+        truncate(reason, FAILURE_REASON_MAX_LENGTH),
+        createdAt);
+  }
+
+  private static String truncate(String value, int maxLength) {
+    if (value == null || value.length() <= maxLength) {
+      return value;
+    }
+    return value.substring(0, maxLength);
   }
 
   public static NotificationDelivery restore(
