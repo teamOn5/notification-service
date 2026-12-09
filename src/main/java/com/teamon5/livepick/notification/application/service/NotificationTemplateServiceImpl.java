@@ -7,12 +7,14 @@ import com.msa.common.core.page.PageResult;
 import com.msa.common.core.type.UserRole;
 import com.teamon5.livepick.notification.application.dto.NotificationTemplateRegisterCommand;
 import com.teamon5.livepick.notification.application.dto.NotificationTemplateSearchQuery;
+import com.teamon5.livepick.notification.application.dto.NotificationTemplateUpdateCommand;
 import com.teamon5.livepick.notification.domain.exception.NotificationErrorCode;
 import com.teamon5.livepick.notification.domain.model.NotificationTemplate;
 import com.teamon5.livepick.notification.infrastructure.mysql.entity.NotificationTemplateEntity;
 import com.teamon5.livepick.notification.infrastructure.mysql.mapper.NotificationTemplateEntityMapper;
 import com.teamon5.livepick.notification.infrastructure.mysql.repository.NotificationTemplateJpaRepository;
 import com.teamon5.livepick.notification.infrastructure.mysql.repository.NotificationTemplateSpecifications;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
@@ -62,9 +64,32 @@ public class NotificationTemplateServiceImpl implements NotificationTemplateServ
         page.getContent(), query.page(), query.size(), page.getTotalElements());
   }
 
+  @Override
+  @Transactional
+  public NotificationTemplate update(
+      String userRole, UUID templateId, NotificationTemplateUpdateCommand command) {
+    requireAdmin(userRole);
+    requireNoTypeOrChannelChange(command);
+    NotificationTemplate template =
+        notificationTemplateJpaRepository
+            .findByTemplateUuid(templateId)
+            .map(NotificationTemplateEntityMapper::toDomain)
+            .orElseThrow(
+                () -> new BusinessException(NotificationErrorCode.NOTIFICATION_TEMPLATE_NOT_FOUND));
+    return save(
+        template.update(command.titleTemplate(), command.contentTemplate(), command.active()));
+  }
+
   private void requireAdmin(String userRole) {
     if (!UserRole.MANAGER.name().equals(userRole)) {
       throw new BusinessException(NotificationErrorCode.NOTIFICATION_TEMPLATE_FORBIDDEN);
+    }
+  }
+
+  private void requireNoTypeOrChannelChange(NotificationTemplateUpdateCommand command) {
+    if (command.notificationType() != null || command.channelType() != null) {
+      throw new BusinessException(
+          NotificationErrorCode.IMMUTABLE_NOTIFICATION_TEMPLATE_TYPE_CHANNEL);
     }
   }
 

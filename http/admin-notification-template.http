@@ -1,6 +1,7 @@
 @host = http://localhost:8101
 @adminRole = MANAGER
 @memberRole = MEMBER
+@templateId = 여기에-등록된-템플릿-UUID
 
 ### [등록] 알림 템플릿 등록 (201)
 POST {{host}}/api/v1/admin/notifications/templates
@@ -94,3 +95,65 @@ X-User-Role: {{adminRole}}
 ### [조회] 400 - 페이지 크기 100 초과
 GET {{host}}/api/v1/admin/notifications/templates?size=101
 X-User-Role: {{adminRole}}
+
+### [수정] 알림 템플릿 수정 (200)
+PATCH {{host}}/api/v1/admin/notifications/templates/{{templateId}}
+X-User-Role: {{adminRole}}
+Content-Type: application/json
+
+{
+  "contentTemplate": "{{shop_name}}의 {{live_title}} 라이브가 시작됐어요",
+  "isActive": true
+}
+
+### [수정] 사용 여부만 끄기 (200)
+PATCH {{host}}/api/v1/admin/notifications/templates/{{templateId}}
+X-User-Role: {{adminRole}}
+Content-Type: application/json
+
+{
+  "isActive": false
+}
+
+### [수정] 404 - 없는 템플릿
+PATCH {{host}}/api/v1/admin/notifications/templates/00000000-0000-0000-0000-000000000000
+X-User-Role: {{adminRole}}
+Content-Type: application/json
+
+{
+  "isActive": false
+}
+
+### [수정] 400 - 빈 요청
+PATCH {{host}}/api/v1/admin/notifications/templates/{{templateId}}
+X-User-Role: {{adminRole}}
+Content-Type: application/json
+
+{}
+
+### [수정] 400 - 알림 타입 변경 시도
+PATCH {{host}}/api/v1/admin/notifications/templates/{{templateId}}
+X-User-Role: {{adminRole}}
+Content-Type: application/json
+
+{
+  "notificationType": "ORDER_DELIVERED"
+}
+
+### [수정] 400 - 제목 템플릿 50자 초과
+PATCH {{host}}/api/v1/admin/notifications/templates/{{templateId}}
+X-User-Role: {{adminRole}}
+Content-Type: application/json
+
+{
+  "titleTemplate": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}
+
+### [수정] 403 - 관리자가 아님
+PATCH {{host}}/api/v1/admin/notifications/templates/{{templateId}}
+X-User-Role: {{memberRole}}
+Content-Type: application/json
+
+{
+  "isActive": false
+}

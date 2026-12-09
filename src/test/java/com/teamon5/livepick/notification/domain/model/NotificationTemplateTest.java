@@ -108,4 +108,56 @@ class NotificationTemplateTest {
 
     assertThat(template.getTitleTemplate()).isEqualTo("{{live_title}} 시작");
   }
+
+  @Test
+  void 제목과_사용_여부만_바꾸면_내용과_타입은_유지된다() {
+    NotificationTemplate template =
+        NotificationTemplate.create(
+            NotificationType.LIVE_STARTED, ChannelType.PUSH, "제목", "{{live_title}} 시작", true);
+
+    NotificationTemplate updated = template.update("새 제목", null, false);
+
+    assertThat(updated.getTitleTemplate()).isEqualTo("새 제목");
+    assertThat(updated.getContentTemplate()).isEqualTo("{{live_title}} 시작");
+    assertThat(updated.isActive()).isFalse();
+    assertThat(updated.getNotificationType()).isEqualTo(NotificationType.LIVE_STARTED);
+    assertThat(updated.getChannelType()).isEqualTo(ChannelType.PUSH);
+    assertThat(updated.getTemplateUuid()).isEqualTo(template.getTemplateUuid());
+  }
+
+  @Test
+  void 변경할_항목이_없으면_예외() {
+    NotificationTemplate template =
+        NotificationTemplate.create(
+            NotificationType.LIVE_STARTED, ChannelType.PUSH, "제목", "내용", true);
+
+    assertThatThrownBy(() -> template.update(null, null, null))
+        .isInstanceOf(BusinessException.class)
+        .extracting(e -> ((BusinessException) e).getErrorCode())
+        .isEqualTo(NotificationErrorCode.INVALID_NOTIFICATION_TEMPLATE);
+  }
+
+  @Test
+  void 수정할_제목이_50자를_넘으면_예외() {
+    NotificationTemplate template =
+        NotificationTemplate.create(
+            NotificationType.LIVE_STARTED, ChannelType.PUSH, "제목", "내용", true);
+
+    assertThatThrownBy(() -> template.update("가".repeat(51), null, null))
+        .isInstanceOf(BusinessException.class)
+        .extracting(e -> ((BusinessException) e).getErrorCode())
+        .isEqualTo(NotificationErrorCode.INVALID_NOTIFICATION_TEMPLATE);
+  }
+
+  @Test
+  void 수정할_내용이_비어_있으면_예외() {
+    NotificationTemplate template =
+        NotificationTemplate.create(
+            NotificationType.LIVE_STARTED, ChannelType.PUSH, "제목", "내용", true);
+
+    assertThatThrownBy(() -> template.update(null, " ", null))
+        .isInstanceOf(BusinessException.class)
+        .extracting(e -> ((BusinessException) e).getErrorCode())
+        .isEqualTo(NotificationErrorCode.INVALID_NOTIFICATION_TEMPLATE);
+  }
 }
