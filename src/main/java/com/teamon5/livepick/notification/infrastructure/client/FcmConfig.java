@@ -4,30 +4,29 @@ import com.google.auth.oauth2.GoogleCredentials;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.FirebaseOptions;
 import com.google.firebase.messaging.FirebaseMessaging;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.util.Base64;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-@ConditionalOnExpression("'${notification.fcm.credentials-path:}' != ''")
+@ConditionalOnExpression("'${notification.fcm.credentials-base64:}' != ''")
 public class FcmConfig {
 
   @Bean
   public FirebaseMessaging firebaseMessaging(
-      @Value("${notification.fcm.credentials-path}") String credentialsPath) throws IOException {
-    try (InputStream credentials = Files.newInputStream(Path.of(credentialsPath))) {
-      FirebaseOptions options = FirebaseOptions.builder()
-          .setCredentials(GoogleCredentials.fromStream(credentials))
-          .build();
-      FirebaseApp app = FirebaseApp.getApps().isEmpty()
-          ? FirebaseApp.initializeApp(options)
-          : FirebaseApp.getInstance();
-      return FirebaseMessaging.getInstance(app);
-    }
+      @Value("${notification.fcm.credentials-base64}") String credentialsBase64)
+      throws IOException {
+    byte[] credentialsJson = Base64.getDecoder().decode(credentialsBase64);
+    FirebaseOptions options = FirebaseOptions.builder()
+        .setCredentials(GoogleCredentials.fromStream(new ByteArrayInputStream(credentialsJson)))
+        .build();
+    FirebaseApp app = FirebaseApp.getApps().isEmpty()
+        ? FirebaseApp.initializeApp(options)
+        : FirebaseApp.getInstance();
+    return FirebaseMessaging.getInstance(app);
   }
 }
