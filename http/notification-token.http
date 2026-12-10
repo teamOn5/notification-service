@@ -5,14 +5,14 @@
 
 ### [조회] 내 토큰 목록 조회 (200)
 GET {{host}}/api/v1/notification-tokens
-X-User-Id: {{userId}}
+X-Account-Id: {{userId}}
 
 ### [조회] 401 - 비로그인
 GET {{host}}/api/v1/notification-tokens
 
 ### [등록] 새 푸시 토큰 등록 (201)
 POST {{host}}/api/v1/notification-tokens
-X-User-Id: {{userId}}
+X-Account-Id: {{userId}}
 Content-Type: application/json
 
 {
@@ -22,7 +22,7 @@ Content-Type: application/json
 
 ### [등록] 같은 토큰을 다른 회원이 등록하면 소유자 변경 (200)
 POST {{host}}/api/v1/notification-tokens
-X-User-Id: {{otherUserId}}
+X-Account-Id: {{otherUserId}}
 Content-Type: application/json
 
 {
@@ -39,7 +39,7 @@ Content-Type: application/json
 
 ### [등록] 400 - 토큰 누락
 POST {{host}}/api/v1/notification-tokens
-X-User-Id: {{userId}}
+X-Account-Id: {{userId}}
 Content-Type: application/json
 
 {
@@ -48,7 +48,7 @@ Content-Type: application/json
 
 ### [등록] 400 - 토큰 길이 초과 (256자)
 POST {{host}}/api/v1/notification-tokens
-X-User-Id: {{userId}}
+X-Account-Id: {{userId}}
 Content-Type: application/json
 
 {
@@ -57,49 +57,49 @@ Content-Type: application/json
 
 ### [비활성화] 내 토큰 비활성화 (200)
 PATCH {{host}}/api/v1/notification-tokens/{{tokenId}}/deactivate
-X-User-Id: {{userId}}
+X-Account-Id: {{userId}}
 
 ### [비활성화] 401 - 비로그인
 PATCH {{host}}/api/v1/notification-tokens/{{tokenId}}/deactivate
 
 ### [비활성화] 403 - 다른 회원의 토큰
 PATCH {{host}}/api/v1/notification-tokens/{{tokenId}}/deactivate
-X-User-Id: {{otherUserId}}
+X-Account-Id: {{otherUserId}}
 
 ### [비활성화] 404 - 없는 토큰
 PATCH {{host}}/api/v1/notification-tokens/44444444-4444-4444-8444-444444444444/deactivate
-X-User-Id: {{userId}}
+X-Account-Id: {{userId}}
 
 ### [활성화] 비활성화된 내 토큰 다시 활성화 (200)
 PATCH {{host}}/api/v1/notification-tokens/{{tokenId}}/activate
-X-User-Id: {{userId}}
+X-Account-Id: {{userId}}
 
 ### [활성화] 401 - 비로그인
 PATCH {{host}}/api/v1/notification-tokens/{{tokenId}}/activate
 
 ### [활성화] 403 - 다른 회원의 토큰
 PATCH {{host}}/api/v1/notification-tokens/{{tokenId}}/activate
-X-User-Id: {{otherUserId}}
+X-Account-Id: {{otherUserId}}
 
 ### [활성화] 404 - 없는 토큰
 PATCH {{host}}/api/v1/notification-tokens/44444444-4444-4444-8444-444444444444/activate
-X-User-Id: {{userId}}
+X-Account-Id: {{userId}}
 
 ### [삭제] 내 푸시 토큰 삭제 (200)
 DELETE {{host}}/api/v1/notification-tokens/{{tokenId}}
-X-User-Id: {{userId}}
+X-Account-Id: {{userId}}
 
 ### [삭제] 401 - 비로그인
 DELETE {{host}}/api/v1/notification-tokens/{{tokenId}}
 
 ### [삭제] 403 - 다른 회원의 토큰
 DELETE {{host}}/api/v1/notification-tokens/{{tokenId}}
-X-User-Id: {{otherUserId}}
+X-Account-Id: {{otherUserId}}
 
 ### [삭제] 404 - 없는 토큰
 DELETE {{host}}/api/v1/notification-tokens/44444444-4444-4444-8444-444444444444
-X-User-Id: {{userId}}
+X-Account-Id: {{userId}}
 
 ### [삭제] 400 - 토큰 ID 형식 오류
 DELETE {{host}}/api/v1/notification-tokens/not-a-uuid
-X-User-Id: {{userId}}
+X-Account-Id: {{userId}}

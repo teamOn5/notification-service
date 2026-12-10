@@ -1,5 +1,6 @@
 package com.teamon5.livepick.notification.presentation.controller.docs;
 
+import com.msa.common.auth.AuthUser;
 import com.msa.common.web.response.ApiResponse;
 import com.teamon5.livepick.notification.presentation.dto.NotificationTokenListItemResponse;
 import com.teamon5.livepick.notification.presentation.dto.NotificationTokenRegisterRequest;
@@ -25,7 +26,7 @@ public interface NotificationTokenControllerDocs {
           description = "로그인 필요")
   })
   ResponseEntity<ApiResponse<List<NotificationTokenListItemResponse>>> getTokens(
-      @Parameter(description = "로그인 사용자 ID (Gateway가 전달)") UUID userId);
+      @Parameter(description = "로그인 사용자 (Gateway가 X-Account-Id 헤더로 전달)") AuthUser user);
 
   @Operation(summary = "푸시 토큰 등록",
       description = "로그인 회원의 푸시 토큰을 등록한다. 같은 토큰이 이미 있으면 소유자와 기기명을 "
@@ -41,7 +42,7 @@ public interface NotificationTokenControllerDocs {
           description = "로그인 필요")
   })
   ResponseEntity<ApiResponse<NotificationTokenResponse>> registerToken(
-      @Parameter(description = "로그인 사용자 ID (Gateway가 전달)") UUID userId,
+      @Parameter(description = "로그인 사용자 (Gateway가 X-Account-Id 헤더로 전달)") AuthUser user,
       NotificationTokenRegisterRequest request);
 
   @Operation(summary = "토큰 비활성화",
@@ -57,7 +58,7 @@ public interface NotificationTokenControllerDocs {
           description = "토큰 없음")
   })
   ResponseEntity<ApiResponse<Void>> deactivateToken(
-      @Parameter(description = "로그인 사용자 ID (Gateway가 전달)") UUID userId,
+      @Parameter(description = "로그인 사용자 (Gateway가 X-Account-Id 헤더로 전달)") AuthUser user,
       @Parameter(description = "토큰 ID") UUID tokenId);
 
   @Operation(summary = "토큰 활성화",
@@ -74,7 +75,7 @@ public interface NotificationTokenControllerDocs {
           description = "토큰 없음")
   })
   ResponseEntity<ApiResponse<Void>> activateToken(
-      @Parameter(description = "로그인 사용자 ID (Gateway가 전달)") UUID userId,
+      @Parameter(description = "로그인 사용자 (Gateway가 X-Account-Id 헤더로 전달)") AuthUser user,
       @Parameter(description = "토큰 ID") UUID tokenId);
 
   @Operation(summary = "토큰 삭제",
@@ -90,6 +91,6 @@ public interface NotificationTokenControllerDocs {
           description = "토큰 없음")
   })
   ResponseEntity<ApiResponse<Void>> deleteToken(
-      @Parameter(description = "로그인 사용자 ID (Gateway가 전달)") UUID userId,
+      @Parameter(description = "로그인 사용자 (Gateway가 X-Account-Id 헤더로 전달)") AuthUser user,
       @Parameter(description = "토큰 ID") UUID tokenId);
 }
