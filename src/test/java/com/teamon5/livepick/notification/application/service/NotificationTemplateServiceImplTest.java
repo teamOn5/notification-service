@@ -38,27 +38,10 @@ class NotificationTemplateServiceImplTest {
       new NotificationTemplateServiceImpl(repository);
 
   @Test
-  void 관리자가_아니면_403_예외이고_저장하지_않는다() {
-    assertThatThrownBy(() -> service.register("MEMBER", command()))
-        .isInstanceOf(BusinessException.class)
-        .extracting(e -> ((BusinessException) e).getErrorCode())
-        .isEqualTo(NotificationErrorCode.NOTIFICATION_TEMPLATE_FORBIDDEN);
-    verifyNoInteractions(repository);
-  }
-
-  @Test
-  void 권한_헤더가_없으면_403_예외이다() {
-    assertThatThrownBy(() -> service.register(null, command()))
-        .isInstanceOf(BusinessException.class)
-        .extracting(e -> ((BusinessException) e).getErrorCode())
-        .isEqualTo(NotificationErrorCode.NOTIFICATION_TEMPLATE_FORBIDDEN);
-  }
-
-  @Test
   void 관리자가_등록하면_UUID가_발급된_템플릿을_저장한다() {
     when(repository.saveAndFlush(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-    NotificationTemplate saved = service.register("MANAGER", command());
+    NotificationTemplate saved = service.register(command());
 
     assertThat(saved.getTemplateUuid()).isNotNull();
     assertThat(saved.getNotificationType()).isEqualTo(NotificationType.LIVE_STARTED);
@@ -71,19 +54,10 @@ class NotificationTemplateServiceImplTest {
     when(repository.saveAndFlush(any()))
         .thenThrow(new DataIntegrityViolationException("uk_notification_templates_type_channel"));
 
-    assertThatThrownBy(() -> service.register("MANAGER", command()))
+    assertThatThrownBy(() -> service.register(command()))
         .isInstanceOf(BusinessException.class)
         .extracting(e -> ((BusinessException) e).getErrorCode())
         .isEqualTo(NotificationErrorCode.DUPLICATE_NOTIFICATION_TEMPLATE);
-  }
-
-  @Test
-  void 관리자가_아니면_목록_조회도_403_예외이고_조회하지_않는다() {
-    assertThatThrownBy(() -> service.search("MEMBER", searchQuery(0, 20)))
-        .isInstanceOf(BusinessException.class)
-        .extracting(e -> ((BusinessException) e).getErrorCode())
-        .isEqualTo(NotificationErrorCode.NOTIFICATION_TEMPLATE_FORBIDDEN);
-    verifyNoInteractions(repository);
   }
 
   @Test
@@ -95,7 +69,7 @@ class NotificationTemplateServiceImplTest {
     when(repository.findAll(any(Specification.class), any(Pageable.class)))
         .thenReturn(new PageImpl<>(List.of(entity), PageRequest.of(0, 20), 25));
 
-    PageResult<NotificationTemplate> result = service.search("MANAGER", searchQuery(0, 20));
+    PageResult<NotificationTemplate> result = service.search(searchQuery(0, 20));
 
     assertThat(result.content()).hasSize(1);
     assertThat(result.content().get(0).getNotificationType())
@@ -108,7 +82,7 @@ class NotificationTemplateServiceImplTest {
 
   @Test
   void 페이지_번호가_음수이면_400_예외이다() {
-    assertThatThrownBy(() -> service.search("MANAGER", searchQuery(-1, 20)))
+    assertThatThrownBy(() -> service.search(searchQuery(-1, 20)))
         .isInstanceOf(BusinessException.class)
         .extracting(e -> ((BusinessException) e).getErrorCode())
         .isEqualTo(CommonErrorCode.INVALID_INPUT);
@@ -117,20 +91,10 @@ class NotificationTemplateServiceImplTest {
 
   @Test
   void 페이지_크기가_100을_넘으면_400_예외이다() {
-    assertThatThrownBy(() -> service.search("MANAGER", searchQuery(0, 101)))
+    assertThatThrownBy(() -> service.search(searchQuery(0, 101)))
         .isInstanceOf(BusinessException.class)
         .extracting(e -> ((BusinessException) e).getErrorCode())
         .isEqualTo(CommonErrorCode.INVALID_INPUT);
-    verifyNoInteractions(repository);
-  }
-
-  @Test
-  void 관리자가_아니면_수정_403_예외이고_조회하지_않는다() {
-    assertThatThrownBy(
-            () -> service.update("MEMBER", UUID.randomUUID(), updateCommand(null, null)))
-        .isInstanceOf(BusinessException.class)
-        .extracting(e -> ((BusinessException) e).getErrorCode())
-        .isEqualTo(NotificationErrorCode.NOTIFICATION_TEMPLATE_FORBIDDEN);
     verifyNoInteractions(repository);
   }
 
@@ -140,7 +104,7 @@ class NotificationTemplateServiceImplTest {
         new NotificationTemplateUpdateCommand(
             NotificationType.ORDER_DELIVERED, null, "제목", null, null);
 
-    assertThatThrownBy(() -> service.update("MANAGER", UUID.randomUUID(), command))
+    assertThatThrownBy(() -> service.update(UUID.randomUUID(), command))
         .isInstanceOf(BusinessException.class)
         .extracting(e -> ((BusinessException) e).getErrorCode())
         .isEqualTo(NotificationErrorCode.IMMUTABLE_NOTIFICATION_TEMPLATE_TYPE_CHANNEL);
@@ -151,8 +115,7 @@ class NotificationTemplateServiceImplTest {
   void 없는_템플릿이면_404_예외이다() {
     when(repository.findByTemplateUuid(any())).thenReturn(Optional.empty());
 
-    assertThatThrownBy(
-            () -> service.update("MANAGER", UUID.randomUUID(), updateCommand("새 제목", null)))
+    assertThatThrownBy(() -> service.update(UUID.randomUUID(), updateCommand("새 제목", null)))
         .isInstanceOf(BusinessException.class)
         .extracting(e -> ((BusinessException) e).getErrorCode())
         .isEqualTo(NotificationErrorCode.NOTIFICATION_TEMPLATE_NOT_FOUND);
@@ -166,7 +129,7 @@ class NotificationTemplateServiceImplTest {
     when(repository.saveAndFlush(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
     NotificationTemplate updated =
-        service.update("MANAGER", templateUuid, updateCommand("새 제목", false));
+        service.update(templateUuid, updateCommand("새 제목", false));
 
     assertThat(updated.getTemplateUuid()).isEqualTo(templateUuid);
     assertThat(updated.getTitleTemplate()).isEqualTo("새 제목");

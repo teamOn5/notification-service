@@ -29,7 +29,6 @@ public interface AdminNotificationTestControllerDocs {
           description = "템플릿 없음")
   })
   ResponseEntity<ApiResponse<NotificationTestSendResponse>> sendByTemplate(
-      @Parameter(description = "요청 사용자 권한 (Gateway가 X-User-Role 헤더로 전달)") String userRole,
       @Parameter(description = "템플릿 UUID") UUID templateId,
       NotificationTestSendRequest request);
 
@@ -45,6 +44,5 @@ public interface AdminNotificationTestControllerDocs {
           description = "관리자가 아님")
   })
   ResponseEntity<ApiResponse<NotificationTestEventResponse>> sendByEvent(
-      @Parameter(description = "요청 사용자 권한 (Gateway가 X-User-Role 헤더로 전달)") String userRole,
       NotificationTestEventSendRequest request);
 }

@@ -32,7 +32,6 @@ public interface AdminNotificationTemplateControllerDocs {
           description = "같은 알림 타입·채널 템플릿이 이미 있음")
   })
   ResponseEntity<ApiResponse<NotificationTemplateResponse>> registerTemplate(
-      @Parameter(description = "요청 사용자 권한 (Gateway가 X-User-Role 헤더로 전달)") String userRole,
       NotificationTemplateRegisterRequest request);
 
   @Operation(summary = "알림 템플릿 수정",
@@ -49,7 +48,6 @@ public interface AdminNotificationTemplateControllerDocs {
           description = "템플릿 없음")
   })
   ResponseEntity<ApiResponse<NotificationTemplateUpdateResponse>> updateTemplate(
-      @Parameter(description = "요청 사용자 권한 (Gateway가 X-User-Role 헤더로 전달)") String userRole,
       @Parameter(description = "템플릿 UUID") UUID templateId,
       NotificationTemplateUpdateRequest request);
 
@@ -64,7 +62,6 @@ public interface AdminNotificationTemplateControllerDocs {
           description = "관리자가 아님")
   })
   ResponseEntity<ApiResponse<PageResult<NotificationTemplateListItemResponse>>> getTemplates(
-      @Parameter(description = "요청 사용자 권한 (Gateway가 X-User-Role 헤더로 전달)") String userRole,
       @Parameter(description = "알림 타입") NotificationType notificationType,
       @Parameter(description = "채널 (IN_APP, PUSH, EMAIL)") ChannelType channelType,
       @Parameter(description = "사용 여부") Boolean isActive,

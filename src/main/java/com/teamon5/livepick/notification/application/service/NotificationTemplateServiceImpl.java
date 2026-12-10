@@ -4,7 +4,6 @@ import com.msa.common.core.error.BusinessException;
 import com.msa.common.core.error.CommonErrorCode;
 import com.msa.common.core.page.PageConstants;
 import com.msa.common.core.page.PageResult;
-import com.msa.common.core.type.UserRole;
 import com.teamon5.livepick.notification.application.dto.NotificationTemplateRegisterCommand;
 import com.teamon5.livepick.notification.application.dto.NotificationTemplateSearchQuery;
 import com.teamon5.livepick.notification.application.dto.NotificationTemplateUpdateCommand;
@@ -36,9 +35,7 @@ public class NotificationTemplateServiceImpl implements NotificationTemplateServ
 
   @Override
   @Transactional
-  public NotificationTemplate register(
-      String userRole, NotificationTemplateRegisterCommand command) {
-    requireAdmin(userRole);
+  public NotificationTemplate register(NotificationTemplateRegisterCommand command) {
     NotificationTemplate template =
         NotificationTemplate.create(
             command.notificationType(),
@@ -51,9 +48,7 @@ public class NotificationTemplateServiceImpl implements NotificationTemplateServ
 
   @Override
   @Transactional(readOnly = true)
-  public PageResult<NotificationTemplate> search(
-      String userRole, NotificationTemplateSearchQuery query) {
-    requireAdmin(userRole);
+  public PageResult<NotificationTemplate> search(NotificationTemplateSearchQuery query) {
     requireValidPaging(query);
     Specification<NotificationTemplateEntity> spec =
         NotificationTemplateSpecifications.search(
@@ -68,9 +63,7 @@ public class NotificationTemplateServiceImpl implements NotificationTemplateServ
 
   @Override
   @Transactional
-  public NotificationTemplate update(
-      String userRole, UUID templateId, NotificationTemplateUpdateCommand command) {
-    requireAdmin(userRole);
+  public NotificationTemplate update(UUID templateId, NotificationTemplateUpdateCommand command) {
     requireNoTypeOrChannelChange(command);
     NotificationTemplate template =
         notificationTemplateJpaRepository
@@ -100,12 +93,6 @@ public class NotificationTemplateServiceImpl implements NotificationTemplateServ
         .map(NotificationTemplateEntityMapper::toDomain)
         .orElseThrow(
             () -> new BusinessException(NotificationErrorCode.NOTIFICATION_TEMPLATE_NOT_FOUND));
-  }
-
-  private void requireAdmin(String userRole) {
-    if (!UserRole.MANAGER.name().equals(userRole)) {
-      throw new BusinessException(NotificationErrorCode.NOTIFICATION_TEMPLATE_FORBIDDEN);
-    }
   }
 
   private void requireNoTypeOrChannelChange(NotificationTemplateUpdateCommand command) {

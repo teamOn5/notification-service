@@ -10,12 +10,11 @@ import java.util.UUID;
 
 public interface NotificationTemplateService {
 
-  NotificationTemplate register(String userRole, NotificationTemplateRegisterCommand command);
+  NotificationTemplate register(NotificationTemplateRegisterCommand command);
 
-  PageResult<NotificationTemplate> search(String userRole, NotificationTemplateSearchQuery query);
+  PageResult<NotificationTemplate> search(NotificationTemplateSearchQuery query);
 
-  NotificationTemplate update(
-      String userRole, UUID templateId, NotificationTemplateUpdateCommand command);
+  NotificationTemplate update(UUID templateId, NotificationTemplateUpdateCommand command);
 
   NotificationTemplate findByUuid(UUID templateUuid);
 

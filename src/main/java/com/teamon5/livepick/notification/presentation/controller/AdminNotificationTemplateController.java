@@ -1,6 +1,8 @@
 package com.teamon5.livepick.notification.presentation.controller;
 
+import com.msa.common.auth.RequireRole;
 import com.msa.common.core.page.PageResult;
+import com.msa.common.core.type.UserRole;
 import com.msa.common.web.response.ApiResponse;
 import com.msa.common.web.response.ApiResponses;
 import com.teamon5.livepick.notification.application.dto.NotificationTemplateRegisterCommand;
@@ -24,13 +26,13 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/admin/notifications/templates")
+@RequireRole(UserRole.MANAGER)
 @RequiredArgsConstructor
 public class AdminNotificationTemplateController
     implements AdminNotificationTemplateControllerDocs {
@@ -40,7 +42,6 @@ public class AdminNotificationTemplateController
   @Override
   @PostMapping
   public ResponseEntity<ApiResponse<NotificationTemplateResponse>> registerTemplate(
-      @RequestHeader(value = "X-User-Role", required = false) String userRole,
       @Valid @RequestBody NotificationTemplateRegisterRequest request) {
     NotificationTemplateRegisterCommand command =
         new NotificationTemplateRegisterCommand(
@@ -49,14 +50,13 @@ public class AdminNotificationTemplateController
             request.titleTemplate(),
             request.contentTemplate(),
             request.activeOrDefault());
-    NotificationTemplate template = notificationTemplateService.register(userRole, command);
+    NotificationTemplate template = notificationTemplateService.register(command);
     return ApiResponses.created(NotificationTemplateResponse.from(template));
   }
 
   @Override
   @GetMapping
   public ResponseEntity<ApiResponse<PageResult<NotificationTemplateListItemResponse>>> getTemplates(
-      @RequestHeader(value = "X-User-Role", required = false) String userRole,
       @RequestParam(name = "notification_type", required = false) NotificationType notificationType,
       @RequestParam(name = "channel_type", required = false) ChannelType channelType,
       @RequestParam(name = "is_active", required = false) Boolean isActive,
@@ -64,18 +64,17 @@ public class AdminNotificationTemplateController
       @RequestParam(defaultValue = "20") int size) {
     NotificationTemplateSearchQuery query =
         new NotificationTemplateSearchQuery(notificationType, channelType, isActive, page, size);
-    PageResult<NotificationTemplate> result = notificationTemplateService.search(userRole, query);
+    PageResult<NotificationTemplate> result = notificationTemplateService.search(query);
     return ApiResponses.ok(result.map(NotificationTemplateListItemResponse::from));
   }
 
   @Override
   @PatchMapping("/{templateId}")
   public ResponseEntity<ApiResponse<NotificationTemplateUpdateResponse>> updateTemplate(
-      @RequestHeader(value = "X-User-Role", required = false) String userRole,
       @PathVariable UUID templateId,
       @Valid @RequestBody NotificationTemplateUpdateRequest request) {
     NotificationTemplate template =
-        notificationTemplateService.update(userRole, templateId, request.toCommand());
+        notificationTemplateService.update(templateId, request.toCommand());
     return ApiResponses.ok(NotificationTemplateUpdateResponse.from(template));
   }
 }

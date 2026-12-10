@@ -19,8 +19,6 @@ public enum NotificationErrorCode implements ErrorCode {
   INACTIVE_NOTIFICATION_TEMPLATE(HttpStatus.BAD_REQUEST, "NOTI40010", "사용 중지된 템플릿은 발송할 수 없습니다."),
   NOTIFICATION_TEMPLATE_VARIABLE_MISSING(HttpStatus.BAD_REQUEST, "NOTI40011", "템플릿 변수 값이 없습니다."),
   NOTIFICATION_NOT_FOUND(HttpStatus.NOT_FOUND, "NOTI4040", "알림을 찾을 수 없습니다."),
-  NOTIFICATION_TEMPLATE_FORBIDDEN(HttpStatus.FORBIDDEN, "NOTI4030", "관리자만 사용할 수 있습니다."),
-  NOTIFICATION_ADMIN_FORBIDDEN(HttpStatus.FORBIDDEN, "NOTI4033", "관리자만 사용할 수 있습니다."),
   NOTIFICATION_TOKEN_FORBIDDEN(HttpStatus.FORBIDDEN, "NOTI4031", "내 기기 토큰만 변경할 수 있습니다."),
   NOTIFICATION_TOKEN_DELETE_FORBIDDEN(
       HttpStatus.FORBIDDEN, "NOTI4032", "푸시 토큰만 삭제할 수 있습니다. 이메일 토큰은 비활성화하세요."),
