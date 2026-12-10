@@ -40,7 +40,7 @@ spring:
 
 notification:
   fcm:
-    credentials-path: ${FCM_CREDENTIALS_PATH:}
+    credentials-base64: ${FCM_CREDENTIALS_BASE64:}
 
 eureka:
   instance:
