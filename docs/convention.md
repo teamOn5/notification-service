@@ -40,7 +40,7 @@
 - 로그인 사용자는 Controller 파라미터에 `@CurrentUser AuthUser user`로 받는다. 서비스에는 `user.accountId()`만 넘기고, 서비스는 `UUID`로 받는다.
 - 헤더가 없거나 UUID 형식이 아니면 모듈이 `UNAUTHORIZED`(401, `COMMON4010`)를 던진다. 권한이 부족하면 `FORBIDDEN`(403, `COMMON4030`)이다.
 - 관리자 API는 `@RequireRole(UserRole.MANAGER)`로 막는다. 역할 문자열을 파라미터로 받아 서비스에서 직접 비교하지 않는다.
-  - 과도기: 관리자 API 중 아직 `X-User-Role`을 직접 읽는 곳은 `@RequireRole` 전환 PR에서 고친다.
+  - 관리자 API 권한 검사는 모듈 인터셉터가 맡는다. 역할 값을 서비스나 파사드에 넘기지 않는다.
 - Swagger 문서의 파라미터는 `AuthUser user`로 쓰고, 설명에 게이트웨이가 `X-Account-Id` 헤더로 전달한다고 적는다.
 
 ## 내부 API / FeignClient

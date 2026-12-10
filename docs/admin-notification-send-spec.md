@@ -9,7 +9,7 @@
 | 항목 | 값 |
 |---|---|
 | Method / Path | `POST /api/v1/admin/notifications/send` |
-| 권한 | `X-User-Role: MANAGER` (Gateway가 전달). 그 밖의 값이면 403 |
+| 권한 | `X-Account-Id`(로그인 사용자)와 `X-User-Role: MANAGER`(Gateway가 전달). 역할이 MANAGER가 아니면 403 |
 | Content-Type | `application/json` |
 | Controller | `AdminNotificationController` (관리자 API 경로 규칙) |
 
@@ -60,7 +60,7 @@
 
 ## 처리 흐름
 
-1. `X-User-Role`이 `MANAGER`인지 확인한다. 아니면 403.
+1. `@RequireRole(UserRole.MANAGER)`로 역할을 확인한다. 아니면 403.
 2. 수신자 UUID를 중복 제거하고, 활성 PUSH 토큰을 한 번에 조회한다.
 3. 수신자마다 알림 이력(`notifications`)을 1건 저장한다. 같은 요청의 수신자가 같은 `sourceEventId`를 공유한다.
 4. 수신자의 토큰마다 발송 이력(`notification_deliveries`)을 `PENDING`으로 저장하고 FCM에 보낸다.
@@ -71,7 +71,7 @@
 | 코드 | HTTP | 상황 |
 |---|---|---|
 | `COMMON4000` (입력값이 올바르지 않습니다) | 400 | 수신자 0명 또는 1000명 초과, 제목·본문 누락 또는 글자 수 초과 |
-| `NOTI4033` | 403 | 관리자가 아님 |
+| `COMMON4030` (접근 권한이 없습니다) | 403 | 관리자가 아님 (인터셉터가 처리) |
 
 ## 미결 사항
 

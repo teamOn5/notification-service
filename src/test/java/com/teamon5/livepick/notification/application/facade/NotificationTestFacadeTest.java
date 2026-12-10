@@ -8,7 +8,6 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.msa.common.core.error.BusinessException;
@@ -48,20 +47,10 @@ class NotificationTestFacadeTest {
       templateService, tokenService, sendService, publisher);
 
   @Test
-  void 관리자가_아니면_템플릿_테스트_발송을_거절한다() {
-    assertThatThrownBy(() -> facade.sendByTemplate("MEMBER", UUID.randomUUID(), ONE_RECIPIENT))
-        .isInstanceOf(BusinessException.class)
-        .extracting(e -> ((BusinessException) e).getErrorCode())
-        .isEqualTo(NotificationErrorCode.NOTIFICATION_ADMIN_FORBIDDEN);
-
-    verifyNoInteractions(templateService, tokenService, sendService);
-  }
-
-  @Test
   void 사용_중지된_템플릿이면_발송하지_않는다() {
     when(templateService.findByUuid(any())).thenReturn(template(false));
 
-    assertThatThrownBy(() -> facade.sendByTemplate("MANAGER", UUID.randomUUID(), ONE_RECIPIENT))
+    assertThatThrownBy(() -> facade.sendByTemplate(UUID.randomUUID(), ONE_RECIPIENT))
         .isInstanceOf(BusinessException.class)
         .extracting(e -> ((BusinessException) e).getErrorCode())
         .isEqualTo(NotificationErrorCode.INACTIVE_NOTIFICATION_TEMPLATE);
@@ -80,30 +69,18 @@ class NotificationTestFacadeTest {
         .thenReturn(new NotificationSendResult(0, 0, 0));
 
     NotificationTestSendResult result = facade.sendByTemplate(
-        "MANAGER", UUID.randomUUID(),
+        UUID.randomUUID(),
         new NotificationTestSendCommand(List.of(userA, userB, userA), Map.of("shop_name", "샵")));
 
     assertThat(result).isEqualTo(new NotificationTestSendResult(2, 1, 1, 0));
   }
 
   @Test
-  void 관리자가_아니면_이벤트_테스트_발행을_거절한다() {
-    assertThatThrownBy(() -> facade.publishEvent(
-        "MEMBER", NotificationTestEventType.LIVE_STARTED, ONE_RECIPIENT))
-        .isInstanceOf(BusinessException.class)
-        .extracting(e -> ((BusinessException) e).getErrorCode())
-        .isEqualTo(NotificationErrorCode.NOTIFICATION_ADMIN_FORBIDDEN);
-
-    verifyNoInteractions(publisher);
-  }
-
-  @Test
-  void 관리자가_이벤트를_발행하면_이벤트_ID를_돌려준다() {
+  void 이벤트_테스트를_발행하면_이벤트_ID를_돌려준다() {
     when(publisher.publish(eq(NotificationTestEventType.SHOP_SUBSCRIBED), any()))
         .thenReturn("event-1");
 
-    String eventId = facade.publishEvent(
-        "MANAGER", NotificationTestEventType.SHOP_SUBSCRIBED, ONE_RECIPIENT);
+    String eventId = facade.publishEvent(NotificationTestEventType.SHOP_SUBSCRIBED, ONE_RECIPIENT);
 
     assertThat(eventId).isEqualTo("event-1");
   }
