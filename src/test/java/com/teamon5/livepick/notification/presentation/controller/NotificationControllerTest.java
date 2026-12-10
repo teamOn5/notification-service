@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.msa.common.auth.CurrentUserArgumentResolver;
 import com.msa.common.core.error.BusinessException;
 import com.msa.common.web.exception.GlobalExceptionHandler;
 import com.teamon5.livepick.notification.application.dto.NotificationListResult;
@@ -45,6 +46,7 @@ class NotificationControllerTest {
   private final MockMvc mockMvc = MockMvcBuilders.standaloneSetup(
           new NotificationController(service, readService, commandService))
       .setControllerAdvice(new GlobalExceptionHandler())
+      .setCustomArgumentResolvers(new CurrentUserArgumentResolver())
       .build();
 
   @Test
@@ -52,7 +54,7 @@ class NotificationControllerTest {
     UUID notificationId = UUID.randomUUID();
 
     mockMvc.perform(delete("/api/v1/notifications/{id}", notificationId)
-            .header("X-User-Id", USER_ID))
+            .header("X-Account-Id", USER_ID))
         .andExpect(status().isOk());
     verify(commandService).delete(USER_ID, notificationId);
   }
@@ -64,7 +66,7 @@ class NotificationControllerTest {
         .when(commandService).delete(USER_ID, notificationId);
 
     mockMvc.perform(delete("/api/v1/notifications/{id}", notificationId)
-            .header("X-User-Id", USER_ID))
+            .header("X-Account-Id", USER_ID))
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.code").value("NOTI4040"));
   }
@@ -72,7 +74,7 @@ class NotificationControllerTest {
   @Test
   void 삭제할_알림_ID가_UUID가_아니면_400이고_서비스를_호출하지_않는다() throws Exception {
     mockMvc.perform(delete("/api/v1/notifications/not-uuid")
-            .header("X-User-Id", USER_ID))
+            .header("X-Account-Id", USER_ID))
         .andExpect(status().isBadRequest());
     verifyNoInteractions(commandService);
   }
@@ -81,7 +83,7 @@ class NotificationControllerTest {
   void 읽은_알림을_일괄_삭제하면_삭제_건수를_반환한다() throws Exception {
     when(commandService.deleteReadNotifications(USER_ID, null)).thenReturn(12);
 
-    mockMvc.perform(delete("/api/v1/notifications/read").header("X-User-Id", USER_ID))
+    mockMvc.perform(delete("/api/v1/notifications/read").header("X-Account-Id", USER_ID))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.deletedCount").value(12));
   }
@@ -92,7 +94,7 @@ class NotificationControllerTest {
         .thenReturn(3);
 
     mockMvc.perform(delete("/api/v1/notifications/read")
-            .header("X-User-Id", USER_ID)
+            .header("X-Account-Id", USER_ID)
             .param("category", "LIVE"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.deletedCount").value(3));
@@ -101,7 +103,7 @@ class NotificationControllerTest {
   @Test
   void 일괄_삭제에서_지원하지_않는_카테고리이면_400과_NOTI4008을_반환한다() throws Exception {
     mockMvc.perform(delete("/api/v1/notifications/read")
-            .header("X-User-Id", USER_ID)
+            .header("X-Account-Id", USER_ID)
             .param("category", "UNKNOWN"))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("NOTI4008"));
@@ -115,7 +117,7 @@ class NotificationControllerTest {
         notification(notificationId, true, READ_AT), 2L));
 
     mockMvc.perform(patch("/api/v1/notifications/{id}/read", notificationId)
-            .header("X-User-Id", USER_ID))
+            .header("X-Account-Id", USER_ID))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.notificationId").value(notificationId.toString()))
         .andExpect(jsonPath("$.data.isRead").value(true))
@@ -130,7 +132,7 @@ class NotificationControllerTest {
         .thenThrow(new BusinessException(NotificationErrorCode.NOTIFICATION_NOT_FOUND));
 
     mockMvc.perform(patch("/api/v1/notifications/{id}/read", notificationId)
-            .header("X-User-Id", USER_ID))
+            .header("X-Account-Id", USER_ID))
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.code").value("NOTI4040"));
   }
@@ -138,7 +140,7 @@ class NotificationControllerTest {
   @Test
   void 알림_ID가_UUID가_아니면_400이고_서비스를_호출하지_않는다() throws Exception {
     mockMvc.perform(patch("/api/v1/notifications/not-uuid/read")
-            .header("X-User-Id", USER_ID))
+            .header("X-Account-Id", USER_ID))
         .andExpect(status().isBadRequest());
     verifyNoInteractions(readService);
   }
@@ -147,7 +149,7 @@ class NotificationControllerTest {
   void 모두_읽음_처리하면_200과_변경_건수를_반환한다() throws Exception {
     when(readService.readAll(USER_ID, null)).thenReturn(new NotificationReadAllResult(3, 0L));
 
-    mockMvc.perform(patch("/api/v1/notifications/read-all").header("X-User-Id", USER_ID))
+    mockMvc.perform(patch("/api/v1/notifications/read-all").header("X-Account-Id", USER_ID))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.updatedCount").value(3))
         .andExpect(jsonPath("$.data.unreadCount").value(0));
@@ -159,7 +161,7 @@ class NotificationControllerTest {
         .thenReturn(new NotificationReadAllResult(1, 4L));
 
     mockMvc.perform(patch("/api/v1/notifications/read-all")
-            .header("X-User-Id", USER_ID)
+            .header("X-Account-Id", USER_ID)
             .param("category", "LIVE"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.updatedCount").value(1));
@@ -168,7 +170,7 @@ class NotificationControllerTest {
   @Test
   void 모두_읽음_처리에서_지원하지_않는_카테고리이면_400과_NOTI4008을_반환한다() throws Exception {
     mockMvc.perform(patch("/api/v1/notifications/read-all")
-            .header("X-User-Id", USER_ID)
+            .header("X-Account-Id", USER_ID)
             .param("category", "UNKNOWN"))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("NOTI4008"));
@@ -180,7 +182,7 @@ class NotificationControllerTest {
     when(service.getNotifications(any())).thenReturn(new NotificationListResult(
         List.of(notification()), null, false, 1L));
 
-    mockMvc.perform(get("/api/v1/notifications").header("X-User-Id", USER_ID))
+    mockMvc.perform(get("/api/v1/notifications").header("X-Account-Id", USER_ID))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.notifications[0].notificationType").value("LIVE_STARTED"))
         .andExpect(jsonPath("$.data.notifications[0].payload.live_id").value("live-uuid"))
@@ -193,7 +195,7 @@ class NotificationControllerTest {
   @Test
   void 지원하지_않는_카테고리이면_400과_NOTI4008을_반환한다() throws Exception {
     mockMvc.perform(get("/api/v1/notifications")
-            .header("X-User-Id", USER_ID)
+            .header("X-Account-Id", USER_ID)
             .param("category", "UNKNOWN"))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("NOTI4008"));
@@ -202,16 +204,23 @@ class NotificationControllerTest {
   @Test
   void size가_50을_넘으면_400이고_서비스를_호출하지_않는다() throws Exception {
     mockMvc.perform(get("/api/v1/notifications")
-            .header("X-User-Id", USER_ID)
+            .header("X-Account-Id", USER_ID)
             .param("size", "51"))
         .andExpect(status().isBadRequest());
     verifyNoInteractions(service);
   }
 
   @Test
-  void 사용자_ID가_UUID가_아니면_400이다() throws Exception {
-    mockMvc.perform(get("/api/v1/notifications").header("X-User-Id", "not-uuid"))
-        .andExpect(status().isBadRequest());
+  void 사용자_ID가_UUID가_아니면_401이다() throws Exception {
+    mockMvc.perform(get("/api/v1/notifications").header("X-Account-Id", "not-uuid"))
+        .andExpect(status().isUnauthorized());
+    verifyNoInteractions(service);
+  }
+
+  @Test
+  void 로그인_헤더가_없으면_401이다() throws Exception {
+    mockMvc.perform(get("/api/v1/notifications"))
+        .andExpect(status().isUnauthorized());
     verifyNoInteractions(service);
   }
 

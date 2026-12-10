@@ -1,5 +1,6 @@
 package com.teamon5.livepick.notification.presentation.controller.docs;
 
+import com.msa.common.auth.AuthUser;
 import com.msa.common.web.response.ApiResponse;
 import com.teamon5.livepick.notification.presentation.dto.NotificationBulkDeleteResponse;
 import com.teamon5.livepick.notification.presentation.dto.NotificationListResponse;
@@ -28,7 +29,7 @@ public interface NotificationControllerDocs {
           description = "로그인 필요")
   })
   ResponseEntity<ApiResponse<NotificationListResponse>> getNotifications(
-      @Parameter(description = "로그인 사용자 ID (Gateway가 X-User-Id 헤더로 전달)") UUID userId,
+      @Parameter(description = "로그인 사용자 (Gateway가 X-Account-Id 헤더로 전달)") AuthUser user,
       @Parameter(description = "ORDER, PAYMENT, DELIVERY, INQUIRY, LIVE, SHOP, BENEFIT_COUPON, "
           + "SELLER. 없으면 전체") String category,
       @Parameter(description = "false면 안 읽은 알림만. 생략하면 전체") Boolean isRead,
@@ -46,7 +47,7 @@ public interface NotificationControllerDocs {
           description = "로그인 필요")
   })
   ResponseEntity<ApiResponse<NotificationReadResponse>> readNotification(
-      @Parameter(description = "로그인 사용자 ID (Gateway가 X-User-Id 헤더로 전달)") UUID userId,
+      @Parameter(description = "로그인 사용자 (Gateway가 X-Account-Id 헤더로 전달)") AuthUser user,
       @Parameter(description = "알림 UUID") UUID notificationId);
 
   @Operation(summary = "알림 모두 읽음 처리",
@@ -60,7 +61,7 @@ public interface NotificationControllerDocs {
           description = "로그인 필요")
   })
   ResponseEntity<ApiResponse<NotificationReadAllResponse>> readAllNotifications(
-      @Parameter(description = "로그인 사용자 ID (Gateway가 X-User-Id 헤더로 전달)") UUID userId,
+      @Parameter(description = "로그인 사용자 (Gateway가 X-Account-Id 헤더로 전달)") AuthUser user,
       @Parameter(description = "ORDER, PAYMENT, DELIVERY, INQUIRY, LIVE, SHOP, BENEFIT_COUPON, "
           + "SELLER. 없으면 전체") String category);
 
@@ -76,7 +77,7 @@ public interface NotificationControllerDocs {
           description = "로그인 필요")
   })
   ResponseEntity<ApiResponse<Void>> deleteNotification(
-      @Parameter(description = "로그인 사용자 ID (Gateway가 X-User-Id 헤더로 전달)") UUID userId,
+      @Parameter(description = "로그인 사용자 (Gateway가 X-Account-Id 헤더로 전달)") AuthUser user,
       @Parameter(description = "삭제할 알림 UUID") UUID notificationId);
 
   @Operation(summary = "읽은 알림 일괄 삭제",
@@ -91,7 +92,7 @@ public interface NotificationControllerDocs {
           description = "로그인 필요")
   })
   ResponseEntity<ApiResponse<NotificationBulkDeleteResponse>> deleteReadNotifications(
-      @Parameter(description = "로그인 사용자 ID (Gateway가 X-User-Id 헤더로 전달)") UUID userId,
+      @Parameter(description = "로그인 사용자 (Gateway가 X-Account-Id 헤더로 전달)") AuthUser user,
       @Parameter(description = "ORDER, PAYMENT, DELIVERY, INQUIRY, LIVE, SHOP, BENEFIT_COUPON, "
           + "SELLER. 없으면 전체") String category);
 }

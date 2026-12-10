@@ -9,8 +9,8 @@ MSA 프로젝트(teamOn5)의 알림 서버. Java + Spring Boot, 모듈별 레이
 | 문서 | 내용 | 읽어야 할 때 |
 |---|---|---|
 | [docs/code-style.md](docs/code-style.md) | 포맷, import, 주석, 테스트 작성 규칙 | 코드나 테스트를 작성·수정할 때 |
-| [docs/convention.md](docs/convention.md) | API 경로, 에러 코드, FeignClient, Kafka, 저장소 역할 | API·예외·통신·저장소 작업 |
-| [docs/common-module.md](docs/common-module.md) | common-core/web/monitoring/event 클래스와 규칙 | 공통 모듈 클래스를 쓰거나 설정을 추가할 때 |
+| [docs/convention.md](docs/convention.md) | API 경로, 에러 코드, 인증·사용자 식별, FeignClient, Kafka, 저장소 역할 | API·예외·인증·통신·저장소 작업 |
+| [docs/common-module.md](docs/common-module.md) | common-core/web/monitoring/event/auth 클래스와 규칙 | 공통 모듈 클래스를 쓰거나 설정을 추가할 때 |
 | [docs/git-workflow.md](docs/git-workflow.md) | 브랜치, 커밋 메시지, 커밋 전 검수, PR 템플릿, CI/CD | 커밋·push·PR을 요청받았을 때 (반드시) |
 
 ## 빌드 및 실행
@@ -28,7 +28,7 @@ MSA 프로젝트(teamOn5)의 알림 서버. Java + Spring Boot, 모듈별 레이
 - 운영 배포용 compose는 이 저장소의 `docker-compose.prod.yml`로 관리하고, `deploy-prod.yml`이 EC2의 `~/apps/notification-service/`에 복사해 배포한다. 컨테이너는 `SPRING_PROFILES_ACTIVE=prod`, 호스트 포트 8101, DB `notification_db`로 실행된다. 접속 정보는 GitHub Secrets로 같은 경로의 `.env`에 쓴다.
 - `deploy-dev.yml`은 수정하지 않는다.
 - 테스트는 `test` 프로필(`src/test/resources/application-test.yaml`)로 외부 인프라 없이 컨텍스트를 띄운다.
-- CI(`.github/workflows/ci.yml`)는 push/PR마다 `./gradlew clean build`를 실행한다.
+- CI(`.github/workflows/ci.yml`)는 작업 브랜치 push와 `develop`/`main` 대상 PR마다 `./gradlew clean build`를 실행한다. 브랜치 목록은 [docs/git-workflow.md](docs/git-workflow.md)의 CI/CD 표를 따른다.
 
 ## 기술 스택
 
@@ -41,8 +41,9 @@ MSA 프로젝트(teamOn5)의 알림 서버. Java + Spring Boot, 모듈별 레이
 | Web | webmvc, validation, springdoc-openapi 3.0.3 |
 | 저장소 | JPA (MySQL), Redis, MongoDB |
 | 메시징 | spring-boot-starter-kafka |
-| 기타 | Lombok |
-| 공통 모듈 | common-core 0.1.0, common-web 0.1.0, common-monitoring 0.1.2 |
+| 인증 | common-auth 0.3.0 (`X-Account-Id` 헤더 기반 사용자 식별, `@CurrentUser`, `@RequireRole`) |
+| 기타 | Lombok, firebase-admin 9.12.0 (FCM 발송) |
+| 공통 모듈 | common-core 0.2.1, common-web 0.1.0, common-monitoring 0.2.0, common-event 1.6.0, common-auth 0.3.0 |
 
 ## 패키지 구조
 
@@ -101,8 +102,8 @@ MSA 프로젝트(teamOn5)의 알림 서버. Java + Spring Boot, 모듈별 레이
 ## 핵심 규칙 요약
 
 - 응답은 `ApiResponses`로 만든 `ResponseEntity<ApiResponse<T>>`, 예외는 `BusinessException` + `NotificationErrorCode`(`NOTI4040` 형식)를 쓴다.
-- 공통 모듈이 제공하는 기능(응답 객체, 전역 예외 처리, 모니터링 설정)은 다시 구현하지 않는다.
-- `common-event`는 아직 없다. Kafka 이벤트 클래스를 임의로 만들지 않는다.
+- 공통 모듈이 제공하는 기능(응답 객체, 전역 예외 처리, 모니터링 설정, 인증·권한 검사)은 다시 구현하지 않는다.
+- Kafka 이벤트 클래스는 `common-event`(`com.msa.common.event.*`)의 것을 쓴다. 공통 모듈에 없는 이벤트 클래스를 임의로 만들지 않는다.
 - 코드 포맷은 Google Java Style을 따른다(공백 2칸, 100자, 와일드카드 import 금지).
 
 ## 코드 규칙
