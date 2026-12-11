@@ -90,7 +90,8 @@ class LiveEventConsumerTest {
     consumer.consume(json);
 
     verify(dispatchFacade).dispatch(eq(NotificationType.LIVE_CANCELED), eq(reservers),
-        any(UUID.class), eq(Map.of("title", "라이브 제목")));
+        any(UUID.class), eq(Map.of("title", "라이브 취소",
+            "content", "라이브 제목 라이브가 취소됐어요.")));
   }
 
   @Test

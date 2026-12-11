@@ -13,7 +13,6 @@ import com.teamon5.livepick.notification.application.client.LiveReservationClien
 import com.teamon5.livepick.notification.application.client.ShopSubscriberClient;
 import com.teamon5.livepick.notification.application.facade.NotificationDispatchFacade;
 import com.teamon5.livepick.notification.domain.enums.NotificationType;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -52,38 +51,44 @@ public class LiveEventConsumer {
   private void handleCreated(String json) {
     LiveCreatedEvent event = EventJson.fromJson(json, LiveCreatedEvent.class).payload();
     List<UUID> recipients = shopSubscriberClient.findSubscriberUserIds(event.shopUuid());
-    dispatch(NotificationType.LIVE_CREATED, recipients, json, event.title());
+    dispatch(NotificationType.LIVE_CREATED, recipients, json,
+        "새 라이브 예정", event.title() + " 라이브가 등록됐어요.");
   }
 
   private void handleStarted(String json) {
     LiveStartedEvent event = EventJson.fromJson(json, LiveStartedEvent.class).payload();
     List<UUID> recipients = liveReservationClient.findReservedUserIds(event.liveUuid());
-    dispatch(NotificationType.LIVE_STARTED, recipients, json, event.title());
+    dispatch(NotificationType.LIVE_STARTED, recipients, json,
+        "라이브 시작", event.title() + " 라이브가 시작됐어요.");
   }
 
   private void handleStartScheduled(String json) {
     LiveStartScheduledEvent event =
         EventJson.fromJson(json, LiveStartScheduledEvent.class).payload();
     dispatch(NotificationType.LIVE_START_SCHEDULED, List.of(event.sellerUuid()), json,
-        event.title());
+        "라이브 예정 시간이 다가왔어요", event.title() + " 라이브 시작 시간이 다가왔어요.");
   }
 
   private void handleUpdated(String json) {
     LiveUpdatedEvent event = EventJson.fromJson(json, LiveUpdatedEvent.class).payload();
     List<UUID> recipients = liveReservationClient.findReservedUserIds(event.liveUuid());
-    dispatch(NotificationType.LIVE_UPDATED, recipients, json, event.title());
+    dispatch(NotificationType.LIVE_UPDATED, recipients, json,
+        "라이브 정보가 변경됐어요", event.title() + " 라이브 정보가 수정됐어요.");
   }
 
   private void handleCanceled(String json) {
     LiveCanceledEvent event = EventJson.fromJson(json, LiveCanceledEvent.class).payload();
     List<UUID> recipients = liveReservationClient.findReservedUserIds(event.liveUuid());
-    dispatch(NotificationType.LIVE_CANCELED, recipients, json, event.title());
+    dispatch(NotificationType.LIVE_CANCELED, recipients, json,
+        "라이브 취소", event.title() + " 라이브가 취소됐어요.");
   }
 
-  private void dispatch(
-      NotificationType notificationType, List<UUID> recipients, String json, String title) {
-    Map<String, String> variables = Collections.singletonMap("title", title);
+  private void dispatch(NotificationType notificationType, List<UUID> recipients, String json,
+      String title, String content) {
     notificationDispatchFacade.dispatch(
-        notificationType, recipients, UUID.fromString(EventJson.readEventId(json)), variables);
+        notificationType,
+        recipients,
+        UUID.fromString(EventJson.readEventId(json)),
+        Map.of("title", title, "content", content));
   }
 }
