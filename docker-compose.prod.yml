@@ -1,3 +1,6 @@
+networks:
+  spharos:
+    external: true
 services:
   notification-service:
     image: ${DOCKER_USERNAME}/notification-service:${IMAGE_TAG:-latest}
