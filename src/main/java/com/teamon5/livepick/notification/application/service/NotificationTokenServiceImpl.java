@@ -4,10 +4,14 @@ import com.msa.common.core.error.BusinessException;
 import com.msa.common.core.error.CommonErrorCode;
 import com.teamon5.livepick.notification.application.dto.NotificationTokenRegisterResult;
 import com.teamon5.livepick.notification.domain.enums.ChannelType;
+import com.teamon5.livepick.notification.domain.enums.TokenStatus;
+import com.teamon5.livepick.notification.domain.exception.NotificationErrorCode;
 import com.teamon5.livepick.notification.domain.model.NotificationToken;
 import com.teamon5.livepick.notification.infrastructure.mysql.entity.NotificationTokenEntity;
 import com.teamon5.livepick.notification.infrastructure.mysql.mapper.NotificationTokenEntityMapper;
 import com.teamon5.livepick.notification.infrastructure.mysql.repository.NotificationTokenJpaRepository;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -36,10 +40,64 @@ public class NotificationTokenServiceImpl implements NotificationTokenService {
     return new NotificationTokenRegisterResult(save(reactivated), false);
   }
 
+  @Override
+  @Transactional(readOnly = true)
+  public List<NotificationToken> getTokens(UUID userId) {
+    requireLogin(userId);
+    return notificationTokenJpaRepository.findAllByUserIdOrderByIdAsc(userId).stream()
+        .map(NotificationTokenEntityMapper::toDomain)
+        .toList();
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<NotificationToken> getActivePushTokens(Collection<UUID> userIds) {
+    if (userIds.isEmpty()) {
+      return List.of();
+    }
+    return notificationTokenJpaRepository
+        .findAllByUserIdInAndChannelTypeAndStatus(userIds, ChannelType.PUSH, TokenStatus.ACTIVE)
+        .stream()
+        .map(NotificationTokenEntityMapper::toDomain)
+        .toList();
+  }
+
+  @Override
+  @Transactional
+  public void deactivate(UUID userId, UUID tokenId) {
+    NotificationToken token = findOwned(userId, tokenId);
+    save(token.deactivate());
+  }
+
+  @Override
+  @Transactional
+  public void activate(UUID userId, UUID tokenId) {
+    NotificationToken token = findOwned(userId, tokenId);
+    save(token.activate());
+  }
+
+  @Override
+  @Transactional
+  public void delete(UUID userId, UUID tokenId) {
+    NotificationToken token = findOwned(userId, tokenId);
+    token.requireDeletable();
+    notificationTokenJpaRepository.deleteByUuid(tokenId);
+  }
+
   private void requireLogin(UUID userId) {
     if (userId == null) {
       throw new BusinessException(CommonErrorCode.UNAUTHORIZED);
     }
+  }
+
+  private NotificationToken findOwned(UUID userId, UUID tokenId) {
+    requireLogin(userId);
+    NotificationToken token = notificationTokenJpaRepository.findByUuid(tokenId)
+        .map(NotificationTokenEntityMapper::toDomain)
+        .orElseThrow(
+            () -> new BusinessException(NotificationErrorCode.NOTIFICATION_TOKEN_NOT_FOUND));
+    token.requireOwnedBy(userId);
+    return token;
   }
 
   // updatedAt은 flush 시점에 채워지므로 saveAndFlush로 저장한다.

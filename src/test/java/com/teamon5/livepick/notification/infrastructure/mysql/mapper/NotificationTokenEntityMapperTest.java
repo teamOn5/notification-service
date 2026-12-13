@@ -18,6 +18,7 @@ class NotificationTokenEntityMapperTest {
         NotificationToken.restore(
             1L,
             UUID.randomUUID(),
+            UUID.randomUUID(),
             ChannelType.PUSH,
             "fcm-token",
             "Galaxy S24",

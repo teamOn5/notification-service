@@ -47,6 +47,8 @@ jobs:
 
       - name: 5. G29 로컬 컨테이너 배포 (dev)
         shell: powershell -NoProfile -ExecutionPolicy Bypass -Command ". '{0}'"
+        env:
+          FCM_CREDENTIALS_BASE64: ${{ secrets.FCM_CREDENTIALS_BASE64 }}
         run: |
           docker rm -f app-notification-service 2>$null
           docker compose -f docker-compose.dev.yml down --remove-orphans

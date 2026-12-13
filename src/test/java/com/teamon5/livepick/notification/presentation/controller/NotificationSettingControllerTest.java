@@ -10,6 +10,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.msa.common.auth.CurrentUserArgumentResolver;
+import com.msa.common.web.exception.GlobalExceptionHandler;
 import com.teamon5.livepick.notification.application.dto.ConsentResult;
 import com.teamon5.livepick.notification.application.dto.NotificationSettingUpdateResult;
 import com.teamon5.livepick.notification.application.service.NotificationSettingService;
@@ -29,13 +31,16 @@ class NotificationSettingControllerTest {
 
   private final NotificationSettingService service = mock(NotificationSettingService.class);
   private final MockMvc mockMvc =
-      MockMvcBuilders.standaloneSetup(new NotificationSettingController(service)).build();
+      MockMvcBuilders.standaloneSetup(new NotificationSettingController(service))
+          .setControllerAdvice(new GlobalExceptionHandler())
+          .setCustomArgumentResolvers(new CurrentUserArgumentResolver())
+          .build();
 
   @Test
   void 설정을_조회하면_200과_한국_시간대로_응답한다() throws Exception {
     when(service.get(USER_ID)).thenReturn(setting(false));
 
-    mockMvc.perform(get("/api/v1/notification-settings").header("X-User-Id", USER_ID))
+    mockMvc.perform(get("/api/v1/notification-settings").header("X-Account-Id", USER_ID))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.allEnabled").value(true))
         .andExpect(jsonPath("$.data.benefitCouponEnabled").value(false))
@@ -50,7 +55,7 @@ class NotificationSettingControllerTest {
         setting(true), new ConsentResult(ConsentType.MARKETING, true, AT)));
 
     mockMvc.perform(patch("/api/v1/notification-settings")
-            .header("X-User-Id", USER_ID)
+            .header("X-Account-Id", USER_ID)
             .contentType(MediaType.APPLICATION_JSON)
             .content("{\"benefitCouponEnabled\": true}"))
         .andExpect(status().isOk())
@@ -63,9 +68,9 @@ class NotificationSettingControllerTest {
   }
 
   @Test
-  void 사용자_ID가_UUID가_아니면_400() throws Exception {
-    mockMvc.perform(get("/api/v1/notification-settings").header("X-User-Id", "not-uuid"))
-        .andExpect(status().isBadRequest());
+  void 사용자_ID가_UUID가_아니면_401() throws Exception {
+    mockMvc.perform(get("/api/v1/notification-settings").header("X-Account-Id", "not-uuid"))
+        .andExpect(status().isUnauthorized());
     verifyNoInteractions(service);
   }
 

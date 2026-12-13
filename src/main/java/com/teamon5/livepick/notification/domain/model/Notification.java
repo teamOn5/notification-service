@@ -74,6 +74,48 @@ public class Notification {
         null);
   }
 
+  public Notification read(LocalDateTime readAt) {
+    ModelValidator.requireNonNull(readAt, INVALID_NOTIFICATION, "readAt");
+    return new Notification(
+        id,
+        notificationUuid,
+        recipientId,
+        sourceEventId,
+        templateId,
+        notificationType,
+        category,
+        marketing,
+        title,
+        content,
+        payload,
+        targetLink,
+        true,
+        readAt,
+        createdAt,
+        deletedAt);
+  }
+
+  public Notification delete(LocalDateTime deletedAt) {
+    ModelValidator.requireNonNull(deletedAt, INVALID_NOTIFICATION, "deletedAt");
+    return new Notification(
+        id,
+        notificationUuid,
+        recipientId,
+        sourceEventId,
+        templateId,
+        notificationType,
+        category,
+        marketing,
+        title,
+        content,
+        payload,
+        targetLink,
+        read,
+        readAt,
+        createdAt,
+        deletedAt);
+  }
+
   public static Notification restore(
       Long id,
       UUID notificationUuid,

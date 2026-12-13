@@ -92,8 +92,8 @@ PR 하나는 아래 두 조건을 모두 지킨다.
 
 | 워크플로우 | 실행 조건 | 동작 |
 |---|---|---|
-| `ci.yml` | 작업 브랜치(`feat/**`, `fix/**`, `chore/**` 등) push, `develop`/`main` 대상 PR | `./gradlew clean build` |
-| `deploy-dev.yml` | `develop` push | self-hosted 러너에서 빌드 후 dev 배포 |
+| `ci.yml` | `feat/**`, `fix/**`, `refactor/**`, `hotfix/**`, `chore/**`, `test/**` 브랜치 push, `develop`/`main` 대상 PR | `./gradlew clean build` |
+| `deploy-dev.yml` | `develop` push, 수동 실행(`workflow_dispatch`) | self-hosted 러너에서 bootJar 빌드 후 docker compose로 dev 배포 |
 | `deploy-prod.yml` | `main` push | bootJar 빌드 → Docker 이미지 push → EC2 배포 |
 
 - `main`에 push되면 운영 배포가 실행된다. 배포하지 않을 커밋을 `main`에 올릴 때는 메시지에 `[skip ci]`를 붙인다.
